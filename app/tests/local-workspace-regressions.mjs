@@ -319,6 +319,8 @@ async function checkAgentPlan(browser, withKey) {
     const error = page.locator('#wbErr');
     await page.locator('#wbCfg').click();
     await page.locator('[name=prov][value=agent-plan]').check();
+    assert.doesNotMatch(await page.locator('#cfNote').innerText(), /保存在此浏览器/);
+    assert.match(await page.locator('#cfNote').innerText(), /本机预览进程/);
     assert.ok(await page.locator('#cfKey').isVisible());
     assert.ok(await page.locator('#cfTest').isVisible());
     assert.match(await page.locator('#cfHelp').innerText(), withKey ? /已设置专属密钥/ : /填写 Agent Plan 专属/);
@@ -537,6 +539,28 @@ async function checkAgentPlan(browser, withKey) {
     assert.equal(await page.evaluate(() => WB._W.extraRefs[0]?.blob.type), 'image/svg+xml');
     console.log('PASS local SVG keeps its original in the workspace and reaches Ark as a PNG');
 
+    await page.evaluate(() => {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><rect width="10" height="6" fill="red"/></svg>';
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      WB._W.extraRefs = [{ kind: 'file', blob, name: 'charset.svg' }];
+    });
+    await promptField.fill(prompt);
+    const [charsetRequest] = await Promise.all([
+      page.waitForRequest(request => request.url().endsWith(api)),
+      go.click(),
+    ]);
+    const [charsetImage] = JSON.parse(charsetRequest.postData()).images;
+    assert.match(charsetImage, /^data:image\/png;base64,/);
+    await page.waitForFunction(() => WB._W.hist?.length === 10);
+    console.log('PASS SVG with a charset parameter is still converted to PNG');
+
+    await page.locator('#trayFab').click();
+    await page.locator('#tgPrompt').fill('Reject this reference');
+    await page.locator('#tgGo').click();
+    await page.locator('#tgStat').filter({ hasText: /InvalidImage/ }).waitFor();
+    await page.locator('#tgStat').filter({ hasText: /ark-test-id/ }).waitFor();
+    console.log('PASS the floating tray keeps the Ark error code and request id');
+
     const start = calls.length;
     const recovered = await send({ ...valid, prompt: 'Simulate a transient connection timeout', images: [converted, converted] });
     assert.equal(recovered.status(), 200);
@@ -598,6 +622,24 @@ async function checkAgentPlan(browser, withKey) {
     await page.locator('#wbAfter').evaluate(image => image.decode());
     assert.ok(await error.isHidden());
     console.log('PASS Agent Plan displays and saves an image delivered after seven minutes');
+
+    await page.unroute('**/api/agent-plan/generate');
+    let releaseTray;
+    const holdTray = new Promise(resolve => { releaseTray = resolve; });
+    await page.route('**/api/agent-plan/generate', async route => {
+      await holdTray;
+      await route.fulfill({ json: { data: [{ b64_json: output.toString('base64') }] } });
+    });
+    await page.evaluate(() => { window.__TMO = 300; });
+    await page.locator('#tgPrompt').fill('Wait in the tray');
+    await page.locator('#tgGo').click();
+    await page.locator('#tgStat').filter({ hasText: /已等待 7 分钟/ }).waitFor();
+    assert.ok(await page.locator('#tgStop').isVisible());
+    await page.locator('#tgStop').click();
+    releaseTray();
+    await page.waitForFunction(() => !WB.busy());
+    await page.evaluate(() => { delete window.__TMO; });
+    console.log('PASS the floating tray explains that Agent Plan is still waiting after seven minutes');
   } finally {
     await context.close();
     if (preview.exitCode === null && preview.signalCode === null) {

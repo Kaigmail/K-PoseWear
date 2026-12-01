@@ -1058,7 +1058,7 @@
         messages.push('已取消');
       } else if (r.errs.length) {
         const err = r.errs.find(x => x.safe) || r.errs[0];
-        messages.push(err.safe ? '被服务商的安全审核拦下了' : '生成失败：' + WB.nice(err).split('\n')[0]);
+        messages.push(err.safe ? '被服务商的安全审核拦下了' : '生成失败：' + WB.nice(err).split('\n').filter(Boolean).join(' · '));
       }
       if (r.warns?.length) messages.push(...r.warns);
       if (r.nokey) messages.push('请先配置 API');

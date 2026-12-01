@@ -196,6 +196,12 @@ try {
   assert.ok(await page.evaluate(() => !!navigator.serviceWorker.controller), 'existing worker controls offline page');
   await page.locator('#wbBoardCards').getByText('需联网').waitFor();
   assert.equal(await page.locator('#wbBoardCards .board-idx').count(), 0);
+  await page.evaluate(() => localStorage.setItem('pwUiLocale', 'en'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Load online asset' }).first().waitFor();
+  await page.evaluate(() => localStorage.removeItem('pwUiLocale'));
+  await page.reload();
+  await page.locator('#wbBoardCards').getByText('需联网').waitFor();
   await page.locator('#myAssetsList').getByRole('button', { name: '封面.png' }).click();
   await imageDecodes(page.locator('#wbBoardCards img'));
   assert.match(await page.locator('.cv-hub-wire small').textContent(), /1 项输入/);
@@ -234,7 +240,11 @@ try {
     await page.waitForFunction(n => WB._W.poses.length === n, count);
   }
   assert.deepEqual(await page.evaluate(() => WB._W.poses.map(ref => ref.ai)), [0, 1]);
-  console.log('PASS restoring two saved angles of the same pose');
+  await page.locator('.step [data-pick="pose"]').click();
+  await page.locator('#pkG [data-k="p:fixture"]').click();
+  assert.deepEqual(await page.evaluate(() => WB._W.poses.map(ref => ref.ai)), [0]);
+  await page.locator('#pkDone').click();
+  console.log('PASS restoring two saved angles of the same pose, and the picker removes only the shown angle');
   await usedContext.close();
 
   const items = (await (await fetch(origin + '/api/my-assets/list')).json()).items;

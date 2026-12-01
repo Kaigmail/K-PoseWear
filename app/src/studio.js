@@ -1427,10 +1427,19 @@
     if (pkSink) {
       on = pkSink.toggle(key, angle);
     } else if (poseType(pkType)) {
-      on = !W.poses.some(ref => ref.k === key);
-      if (!on) W.poses = W.poses.filter(ref => ref.k !== key);
+      const angleOf = ref => ref.ai ?? A.ITEMS[ref.k]?.ai ?? 0;
+      const sameAngle = ref => ref.k === key && angleOf(ref) === angle;
+      if (W.poses.some(sameAngle)) W.poses = W.poses.filter(ref => !sameAngle(ref));
       else if (W.poses.length >= 6) return toast('最多选择 6 张姿势参考图');
       else W.poses.push({ kind: 'lib', k: key, ai: angle });
+      const remaining = W.poses.filter(ref => ref.k === key);
+      on = remaining.length > 0;
+      if (on) {
+        const shown = angleOf(remaining[remaining.length - 1]);
+        card.dataset.ai = String(shown);
+        const image = card.querySelector('img');
+        if (image && item.angles?.[shown]) image.src = A.ath(item.angles[shown].t);
+      }
       $('#pkT').textContent = pickerPoseTitle();
     } else if (pkType === 'portrait') {
       const index = W.persons.findIndex(ref => ref.k === key);
@@ -1591,6 +1600,12 @@
       }
     }
     $('#cfProxy').checked = settings.proxy;
+    const note = $('#cfNote');
+    if (note) {
+      note.textContent = agentPlan
+        ? '方舟 Agent Plan 的密钥只保存在当前本机预览进程，不会写入浏览器。'
+        : 'API Key 保存在此浏览器。使用公共设备后，请清除密钥。';
+    }
     $('#cfHelp').innerHTML =
       ({
         'agent-plan': planKeySource
@@ -1827,7 +1842,17 @@
   let done = 0;
   let total = 1;
 
-  const stage = text => { $('#wbStage1').textContent = text; };
+  const stage = text => {
+    $('#wbStage1').textContent = text;
+    // The floating tray has its own status line. Keep the long Agent Plan wait visible there too.
+    if ($('#tgStop') && !$('#tgStop').hidden) {
+      const stat = $('#tgStat');
+      if (stat) {
+        stat.hidden = !text;
+        stat.textContent = text;
+      }
+    }
+  };
 
   function busy(on) {
     const panel = $('#wbBusy');
