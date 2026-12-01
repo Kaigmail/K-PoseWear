@@ -2,14 +2,15 @@
 
 ## 项目目标
 
-基于原版 PoseWear 建立 Kai 自用的 AI 生图工作台。打开时进入本地工作台，个人素材可持续添加，原版在线图库按需开启。本机服务统一接入云端生图厂商和本地生图引擎。首个专项在 XPS 13 上用火山方舟 Agent Plan 验证完整流程，并用模拟任务验证本地引擎接口。新 PC 到位后再接实际本地引擎和完整 RuiC-PoseAtlas 图库。
+基于原版 PoseWear 建立 Kai 自用的 AI 生图工作台，沿用原版首页、在线图库、画布和生成记录。首个专项在 XPS 13 上增加可独立离线打开的「我的素材」入口，以及使用专属套餐的火山方舟 Agent Plan。新 PC 到位后，先体验原版 ComfyUI 并核对实际 RuiC-PoseAtlas 素材目录，再评估扩展。
 
 ## 正式来源与位置
 
 - 上游源码：<https://github.com/atuizz/posewear>
 - 本地项目根目录：`P:\projects\K-PoseWear`
-- 源码基线：待 001 获批后获取并记录提交号。项目文档暂独立于上游源码，源码工作目录在 001 启动时确定。
-- 许可证与素材：获取源码时核对上游许可并保留要求的版权声明。素材按各自授权使用。
+- 源码基线：`upstream/posewear/` 是独立的 Git 工作副本，原版固定在 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。外层仓库通过 `.gitignore` 排除该目录。重建时可用 `git clone --no-checkout https://github.com/atuizz/posewear.git upstream/posewear`，再用 `git -C upstream/posewear switch --detach b318745fd8f213dd4afeaa6f36f6caf12cef7ef0` 固定版本。
+- 后续源码实施从基线创建上游工作副本的本地开发分支。外层仓库的状态用于核对文档，应用源码的状态使用 `git -C upstream/posewear status` 单独核对。
+- 许可证与素材：已核对基线的 `AGENTS.md`、`LICENSE` 和 `README.md`。原版代码采用 MIT，保留版权和许可声明。图片遵循各自的授权，CharaDB 图片按上游说明只允许热链。上游 README 对二次开发另有注明来源、名称使用及避免冒充官方的说明。
 
 ## 管理方式
 
@@ -19,7 +20,17 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 
 | 专项 | 目标 | 状态 |
 |---|---|---|
-| [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | Phase 2「我的素材」已实现，下一阶段为 Phase 3「方舟 Agent Plan」 |
+| [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。 |
+
+### 001 Phase 1 原版基线 · 2026-11-30
+
+在 XPS 13 使用 Node `v24.21.0`、npm `11.19.0` 和系统 Edge `158.0.4370.45` 的无头模式。以下命令在上游工作副本执行。
+
+- 默认 npm 镜像下载长时间未返回，改用 `npm.cmd ci --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=60000` 后退出码为 0，安装 92 个包。npm 提示 `esbuild` 和 `workerd` 的安装脚本未列入允许列表。后续的原版启动与选图复测通过。
+- 运行 `npm.cmd start`，复测端口 `54752` 实际只监听 `127.0.0.1`。从全新浏览器会话打开首页返回 HTTP 200，图库可浏览。通过服装灯箱将 `c:SPR-0001` 加入原版画布，参考卡可见，图片解码尺寸为 `360 × 540`。验收后已关闭临时服务。
+- 首次打开首页时，Node 在响应本机首页前向 `posewear.pages.dev` 获取发布站首页、应用脚本和 12 份目录，均返回 HTTP 200。浏览器从本机读取图库 JSON，并直接向 `pwimg.0vo.pro` 请求缩略图。选择该服装时，Node 还代理了 `posewear.pages.dev` 的服装中图请求，观察到 HTTP 200。
+- 设置 `CHROME_PATH` 指向系统 Edge 后运行 `npm.cmd run test:offline`，13/14 套通过。`pose-pair-regressions.js` 在当前 Edge 上报 `Cannot redefine property: clipboard`，单独运行 `node tests/pose-pair-regressions.js` 也复现。保留这项原版失败供后续回归对照。
+- 本机日志位于 `upstream/posewear/.git/phase1-baseline/`。`install.log` 记录安装，`online-final.log` 记录安装后的在线启动、首页和选图流程，`offline-final.log` 记录离线回归。联网记录由 Node `fetch` 日志与 Playwright 请求事件采集。
 
 ### 001 Phase 2 我的素材 · 2026-11-30
 
@@ -29,3 +40,54 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 - 首次运行 `npm.cmd run test:offline` 在系统 Edge 上 14/15 套通过。唯一失败是 Phase 1 已记录的 `pose-pair-regressions.js` 剪贴板替身重复定义。日志为 `upstream/posewear/.git/phase2-my-assets/offline-final.log`。
 - 收尾复查补上带末尾斜杠的离线入口，阻止跨来源网页嵌入本地图片并拒绝 Windows UNC 网络共享路径。剪贴板替身允许重复初始化，姿势配对专项复测通过。
 - 收尾复查的 `npm.cmd run test:offline` 在系统 Edge 上 **15/15 套通过**，日志为 `upstream/posewear/.git/phase2-my-assets/offline-audit.log`。
+
+### 001 Phase 3 方舟 Agent Plan · 2026-11-30
+
+- 源码位于上游工作副本的 `codex/001-phase-3-agent-plan` 分支，接续 Phase 2 的 `f5aaa05`。从源码目录启动 `npm.cmd start` 前，在同一终端设置进程环境变量 `POSEWEAR_AGENT_PLAN_API_KEY`。启动后在原版 API 设置选择「方舟 Agent Plan」。本机服务使用专属端点及 `doubao-seedream-5.0-pro`，每次生成一张图，可附一张参考图。
+- 系统 Edge 运行 `node tests/local-workspace-regressions.mjs` 通过。使用假密钥和模拟方舟验证了纯提示词、单参考图、原版结果回填、持久化历史、PNG 手动下载与独立解码。缺密钥及无效输入时为零上游请求，参考图被拒后只有一次请求，原输入仍在画布。普通 Seedream 和本机引擎路径通过模拟验证。
+- `node tests/my-assets-regressions.mjs`、`node tests/provider-connection-regressions.js` 和 `node tests/locale-regressions.js` 通过。原版 `v13.js`、`v18-quick.js` 使用临时本机图库与模拟服务商通过。
+- Phase 3 复查补上参考图尺寸和文件头校验、切换服务商时清理旧重试状态，以及本机断连和方舟超时提示。补测方舟限流和损坏 PNG，两种失败都未写入历史。系统 Edge 执行 `npm.cmd run test:offline`，**15/15 套通过**。
+- 真实方舟套餐、模型权限和两类真实生图留待 Phase 4 验收。
+
+### 001 Phase 4 回归与交付 · 2026-11-30
+
+- 验收源码为 `codex/001-phase-3-agent-plan` 工作树，HEAD 为 `f5aaa0535debfdaa0f3795017f697a879ac94774`，含 Phase 3 的 8 个未提交源码和测试文件。其中新增的 `scripts/agent-plan.mjs` 尚未跟踪。Phase 4 只更新外层项目文档。
+- 在 Node `v24.21.0`、npm `11.19.0`、系统 Edge `158.0.4370.45` 下执行 `npm.cmd run test:offline`，退出码为 0，**15/15 套通过**。「我的素材」冷启动和已有在线历史的两种离线场景，浏览器与 Node 均无外部请求尝试。方舟模拟覆盖两类生图、历史保存和 PNG 独立解码。普通 Seedream、本机引擎、画布和历史通过相关回归。
+- 检查当前进程、Windows 用户及系统环境，均未配置 `POSEWEAR_AGENT_PLAN_API_KEY`。真实文生图与单参考图生图均待验收，本轮真实提交为 0 次，账户权限、额度及真实成品解码尚待核对。
+- T008 的启动、密钥配置和复验步骤已更新至 [验收指南](specs/001-xps13-cloud-generation/quickstart.md)。T007 的离线部分已通过，剩余两条真实生图链路待账户条件具备后验证。
+
+### 001 使用限制清理 · 2026-11-30
+
+- 当前工作树支持方舟纯提示词、单参考图和多参考图请求。恢复画布的生成数量、姿势分组、失败后手动重试和换服务商重试。移除本地新增的参考图张数、尺寸、文件头和请求体大小限制，以及重复的服务端超时。保留方舟返回的错误详情，模型和尺寸可在 API 设置中配置。
+- 本地素材可从配置的根目录递归读取。在原工作台可混用本地和在线素材。「我的素材」仍离线启动，需要时可加载在线素材、选图或查看完整历史。
+- 系统 Edge 执行 `npm.cmd run test:offline`，**15/15 套通过**。模拟方舟覆盖参考图顺序、批量、换服务商重试和结果下载。「我的素材」验证了多级目录、混用在线素材和完整历史，离线启动没有外部请求尝试。
+- Kai 已在自己启动的预览实例中配置密钥。本轮使用模拟账户验收，真实账户的双参考图生成仍待验证。早期阶段记录中的单参考图限制已由本节变更取代。[方舟模型能力](https://docs.volcengine.com/docs/ark/agent-plan-personal-visual-models?lang=zh)
+
+### 001 收尾复核 · 2026-11-30
+
+- 覆盖离线入口与线上图库、目录和画布、方舟提交及结果记录。方舟发送 SVG、AVIF 和 ICO 素材时转换为 PNG，画布保留原始素材。画布只给实际参考图编号，离线占位加载后才计入输入。预览端口占用时提示关闭旧服务或换端口。
+- 系统 Edge 执行 `npm.cmd run test:offline`，退出码 0，**15/15 套通过**。对实际发布站另起回环实例验证服装素材从图库加入画布，并解码为 360 × 540。离线入口复测的浏览器与 Node 外部请求尝试均为 0。
+- 已确认 Kai 的 8788 预览服务返回 HTTP 200 并报告已读取密钥。该进程启动早于代码更新，需在原终端重启后验证。自动化使用隔离实例和假密钥，真实账户验收继续记录在 T007。
+
+### 001 Agent Plan 前端密钥输入 · 2026-11-30
+
+- 当时的 8787 页面运行的是未启用 Agent Plan 入口的服务。普通 Seedream 设置使用独立接口。
+- 本机预览现在支持在「方舟 Agent Plan」面板输入、保存和清除专属 API Key。手工输入保留在当前本机进程中，PowerShell 启动密钥仍可用。模拟验收覆盖无启动密钥时的前端保存、刷新、生图和清除。
+- 已在 8789 启动新版预览，用 Edge 打开工作台并确认 Agent Plan 选项和密码输入框可见。运行 `npm.cmd run test:offline`，15/15 套通过。真实账户尚待提交验证。
+
+### 001 方舟连接排查 · 2026-11-30
+
+- 本机 8789 报告面板密钥已保存。无密钥直连探测曾收到方舟 HTTP 401，复测直连及两个临时预览均超时。尚未确认超时发生在本机出站、网络链路还是服务侧。
+- Agent Plan 的「测试连接」现在从预览发起无密钥、无素材探测。生成入口会区分连接失败和响应中断，并显示可用的错误码。系统 Edge 执行 `node tests/local-workspace-regressions.mjs` 通过。仍需从用户自己的终端确认稳定的实际连接。
+
+### 001 方舟工作台真实出图 · 2026-12-01
+
+- `8788` 工作台使用 `doubao-seedream-5.0-flash` 和四张测试参考图，约 140 秒收到 1776 × 2368 的结果，浏览器解码成功，生成历史已保存。
+- 同期手动请求约 215 秒收到方舟成功响应，结果下载约 205 秒时被旧的七分钟计时器取消。Kai 关闭首尔出口、切回北京家宽后，手动测试在四分钟内出图。
+- Agent Plan 满七分钟提示仍在等待，并保留手动停止。浏览器回归已验证超过七分钟后到达的图片可以显示并保存。
+
+### 001 代码审查与清理 · 2026-12-01
+
+- 修正离线占位恢复时按素材 ID 合并视角的问题。画板显示与恢复动作均区分素材所在槽位和角度。回归覆盖同一姿势的正面、侧面依次恢复并同时保留。
+- 对照上游 `b318745` 核实人物、服装、姿势和发型等槽位数量沿用原版。Agent Plan 适配器按序提交工作台选定的参考图，没有额外的单图上限。下载器的 HTTPS 和结果域名校验、素材根目录边界、面板密钥的进程内保存仍然有效。
+- 清理未跟踪的 13 张 `tests/screenshots` 测试输出和 4 个 Python 编译缓存。保留 README 图片、应用图标和测试输入。`tests/sweep.js` 可独立巡检，`scripts/make-icons.js` 可重建图标，`scripts/indexnow.py` 供部署后手动使用。上述脚本均保留。
