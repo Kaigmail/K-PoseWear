@@ -1,5 +1,7 @@
 # K-PoseWear
 
+对外产品说明见 [PRODUCT.md](PRODUCT.md)，公开入口见 [README.md](README.md)。本文件保留开发目标与验收记录。
+
 ## 项目目标
 
 基于原版 PoseWear 建立 Kai 自用的 AI 生图工作台，沿用原版首页、在线图库、画布和生成记录。首个专项在 XPS 13 上增加可独立离线打开的「我的素材」入口，以及使用专属套餐的火山方舟 Agent Plan。新 PC 到位后，先体验原版 ComfyUI 并核对实际 RuiC-PoseAtlas 素材目录，再评估扩展。

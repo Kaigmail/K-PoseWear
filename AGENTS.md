@@ -2,7 +2,7 @@
 
 本文件是本项目唯一的 Agent 上下文入口。不要创建或维护 `CLAUDE.md`、`HERMES.md`、`GEMINI.md`、`.github/copilot-instructions.md` 等专属副本；若工具默认生成这类文件，改为指向本文件，或删除后仅保留本文件。
 
-上级盘区规则见 `P:\AGENTS.md` 与 `P:\projects\AGENTS.md`。项目目标、状态与验收记录见 [PROJECT.md](PROJECT.md)。治理原则见 [.specify/memory/constitution.md](.specify/memory/constitution.md)。
+上级盘区规则见 `P:\AGENTS.md` 与 `P:\projects\AGENTS.md`。项目目标、状态与验收记录见 [PROJECT.md](PROJECT.md)。对外产品说明见 [PRODUCT.md](PRODUCT.md)。治理原则见 [.specify/memory/constitution.md](.specify/memory/constitution.md)。
 
 ## 仓库结构
 
