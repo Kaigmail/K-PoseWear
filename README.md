@@ -13,30 +13,21 @@
 
 首个专项进度见 [PROJECT.md](PROJECT.md) 与 [specs/001-xps13-cloud-generation/](specs/001-xps13-cloud-generation/)。
 
-## 仓库里有什么
+## 仓库结构
 
 | 路径 | 说明 |
 |---|---|
+| `app/` | 可运行应用源码（基于 PoseWear 基线的本地改动快照） |
 | `PROJECT.md` | 项目目标、来源、验收记录与下一步 |
 | `AGENTS.md` | Agent 唯一上下文入口（不另建 `CLAUDE.md` 等专属文件） |
 | `specs/` | 功能规格、计划、任务与验收说明 |
 | `.specify/` | Spec Kit 脚本、模板与 constitution |
 | `.agents/skills/` · `.claude/skills/` | Codex / Claude Code 的 Spec Kit 技能 |
-| `upstream/posewear/` | **本地**可运行源码工作副本（已由 `.gitignore` 排除，不入库） |
 
-应用源码在上游工作副本中开发和核对；此外层仓库主要保存文档、规格与 Agent 集成。
-
-## 本地准备源码工作副本
+## 本地运行
 
 ```powershell
-git clone --no-checkout https://github.com/atuizz/posewear.git upstream/posewear
-git -C upstream/posewear switch --detach b318745fd8f213dd4afeaa6f36f6caf12cef7ef0
-```
-
-基线提交：`b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。之后在该副本内创建本地开发分支，再安装依赖与启动：
-
-```powershell
-cd upstream\posewear
+cd app
 npm.cmd ci --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=60000
 npm.cmd start
 npm.cmd run test:offline
@@ -47,10 +38,12 @@ npm.cmd run test:offline
 
 需要 Node.js `>= 22.12`（验收环境曾用 `v24.21.0`）。
 
+应用基于 PoseWear 提交 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。
+
 ## 上游与许可
 
 - 上游仓库：<https://github.com/atuizz/posewear>
-- 上游代码许可：[MIT](https://github.com/atuizz/posewear/blob/main/LICENSE)；二次开发须**注明来源**、**不使用 PoseWear 名称冒充官方**
+- 上游代码许可：[MIT](app/LICENSE)；二次开发须**注明来源**、**不使用 PoseWear 名称冒充官方**
 - 图片与热链素材遵循各自授权；详见上游 README
 
 ## 文档入口

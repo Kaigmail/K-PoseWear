@@ -8,8 +8,8 @@
 
 - 上游源码：<https://github.com/atuizz/posewear>
 - 本地项目根目录：`P:\projects\K-PoseWear`
-- 源码基线：`upstream/posewear/` 是独立的 Git 工作副本，原版固定在 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。外层仓库通过 `.gitignore` 排除该目录。重建时可用 `git clone --no-checkout https://github.com/atuizz/posewear.git upstream/posewear`，再用 `git -C upstream/posewear switch --detach b318745fd8f213dd4afeaa6f36f6caf12cef7ef0` 固定版本。
-- 后续源码实施从基线创建上游工作副本的本地开发分支。外层仓库的状态用于核对文档，应用源码的状态使用 `git -C upstream/posewear status` 单独核对。
+- 源码基线：PoseWear `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。对外发布的应用源码在 `app/`。本机开发可用 `upstream/posewear/` 独立 Git 工作副本（外层仓库忽略该目录）。
+- 应用改动可先在 `upstream/posewear/` 核对，再同步快照到 `app/` 后对外发布。
 - 许可证与素材：已核对基线的 `AGENTS.md`、`LICENSE` 和 `README.md`。原版代码采用 MIT，保留版权和许可声明。图片遵循各自的授权，CharaDB 图片按上游说明只允许热链。上游 README 对二次开发另有注明来源、名称使用及避免冒充官方的说明。
 
 ## 管理方式

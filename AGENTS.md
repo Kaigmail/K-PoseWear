@@ -9,15 +9,16 @@
 | 位置 | 用途 |
 |---|---|
 | 外层 `P:\projects\K-PoseWear` | Spec Kit 文档、计划、任务与 Agent 集成；用外层 Git 记录文档状态 |
-| `upstream/posewear/` | 可运行源码的独立 Git 工作副本（外层 `.gitignore` 排除）；应用改动在此核对 |
+| `app/` | 对外发布的可运行应用源码快照 |
+| `upstream/posewear/` | 本机可选的独立 Git 工作副本（外层忽略，不入库） |
 | `specs/` | 功能规格与实施产物 |
 | `.specify/` | Spec Kit 脚本、模板与 constitution |
 | `.agents/skills/` | Codex（及兼容 Skills 布局的 Agent）用的 Spec Kit 技能 |
 | `.claude/skills/` | Claude Code 用的 Spec Kit 技能 |
 
-上游交接手册在 `upstream/posewear/AGENTS.md`。改业务代码前先读它，并对照当前专项的 `spec.md` / `plan.md` / `tasks.md`。
+上游交接手册在 `app/AGENTS.md`（本机工作副本则为 `upstream/posewear/AGENTS.md`）。改业务代码前先读它，并对照当前专项的 `spec.md` / `plan.md` / `tasks.md`。
 
-源码基线固定为 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。本地开发分支在上游工作副本内管理；不要把 `upstream/posewear/` 纳入外层仓库跟踪。
+源码基线固定为 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。本机可在 `upstream/posewear/` 开发；对外发布前把快照同步到 `app/`（勿提交 `node_modules/` 或嵌套 `.git/`）。
 
 ## Spec Kit
 
@@ -34,15 +35,17 @@
 2. 优先复用上游预览服务、画布、历史、下载与既有测试；本地素材与方舟 Agent Plan 按专项规格演进。
 3. 验收优先自动化（Node、无头浏览器、产物解码）。仅在账户权限或物理设备确实需要时请 Kai 介入。
 4. 密钥只在本机服务侧处理；不要把真实密钥写入仓库、文档或提交说明。
-5. 在上游工作副本验证源码状态：`git -C upstream/posewear status`。外层 `git status` 只反映文档与 Spec Kit 资产。
+5. 外层 `git status` 反映文档、`app/` 快照与 Spec Kit 资产；若使用本机工作副本，再用 `git -C upstream/posewear status` 核对。
 
-## 常用命令（上游工作副本）
+## 常用命令
 
 ```powershell
-cd upstream\posewear
+cd app
 npm.cmd ci --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=60000
 npm.cmd start
 npm.cmd run test:offline
 ```
+
+本机若使用 `upstream/posewear/` 工作副本，把上面的 `app` 换成该目录即可。
 
 本地素材目录用 `POSEWEAR_ASSETS_DIR`；方舟 Agent Plan 可用环境变量 `POSEWEAR_AGENT_PLAN_API_KEY`，或在工作台 API 设置中填写进程内密钥。

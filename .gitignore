@@ -1,1 +1,23 @@
-/upstream/posewear/
+# Local nested worktree (optional); published app snapshot lives in app/
+/upstream/
+
+# Local-only app artifacts if created by mistake under app/
+/app/node_modules/
+/app/__pycache__/
+/app/**/__pycache__/
+/app/*.pyc
+/app/assets-raw/
+/app/dist/
+/app/dist-assets/
+/app/raw/
+/app/.wrangler/
+/app/.dev.vars
+/app/.env*
+/app/tests/screenshots/
+/app/*.log
+/app/indexnow.key
+/app/urls.txt
+/app/.indexnow-state.json
+
+# Temporary nested-git backup created during publish prep
+/.upstream-git-meta/
