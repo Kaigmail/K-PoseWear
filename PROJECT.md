@@ -20,7 +20,7 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 
 | 专项 | 目标 | 状态 |
 |---|---|---|
-| [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。 |
+| [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。2026-12-01 审计在 `cursor/audit-001-spec-bugs-d4bc`（PR #1）修正六项已确认缺陷，待合并。 |
 
 ### 001 Phase 1 原版基线 · 2026-11-30
 
@@ -91,3 +91,16 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 - 修正离线占位恢复时按素材 ID 合并视角的问题。画板显示与恢复动作均区分素材所在槽位和角度。回归覆盖同一姿势的正面、侧面依次恢复并同时保留。
 - 对照上游 `b318745` 核实人物、服装、姿势和发型等槽位数量沿用原版。Agent Plan 适配器按序提交工作台选定的参考图，没有额外的单图上限。下载器的 HTTPS 和结果域名校验、素材根目录边界、面板密钥的进程内保存仍然有效。
 - 清理未跟踪的 13 张 `tests/screenshots` 测试输出和 4 个 Python 编译缓存。保留 README 图片、应用图标和测试输入。`tests/sweep.js` 可独立巡检，`scripts/make-icons.js` 可重建图标，`scripts/indexnow.py` 供部署后手动使用。上述脚本均保留。
+
+### 001 审计与缺陷修正 · 2026-12-01
+
+基线为 main 的 `ededbe7075f6da40fe7390ea8774b5078374782a`。记录位于分支 `cursor/audit-001-spec-bugs-d4bc`，对应 PR #1。既有「我的素材」与方舟 Agent Plan 回归在该基线上已通过；下列六项由对照规格的补充检查确认，并已补上回归。
+
+- 姿势选择器点击同一姿势时会清掉该姿势已保存的全部角度。现在只加入或移除卡片上显示的那一个角度。
+- API 设置仍写着 Agent Plan 密钥保存在浏览器。说明改为密钥只留在当前本机预览进程。
+- 悬浮工作台只保留方舟错误的第一行，错误码和请求 ID 被丢掉。现在显示完整消息。
+- 满七分钟仍在等待的提示没有出现在悬浮工作台。停止按钮可见时，托盘状态会显示这条提示。
+- 带参数的 SVG、AVIF、ICO 类型（例如 `image/svg+xml;charset=utf-8`）没有转成 PNG。转换现在使用分号前的媒体类型。
+- 新增的 001 界面文案缺少英文、日文、越南文和土耳其文。
+
+云端代理执行 `node tests/my-assets-regressions.mjs`、`node tests/local-workspace-regressions.mjs`、`node tests/pose-picker-regressions.js` 和 `node tests/locale-regressions.js`，均通过。本仓库没有 GitHub Actions 检查。本轮审计没有留下已确认但未修的 001 缺陷。
