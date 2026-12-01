@@ -183,8 +183,13 @@ window.PoseWearImageProviders = (() => {
     return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   }
 
+  function imageMime(type) {
+    return String(type || '').split(';', 1)[0].trim().toLowerCase();
+  }
+
   async function agentPlanDataURL(blob) {
-    if (!/^(image\/(?:avif|vnd\.microsoft\.icon|x-icon|svg\+xml))$/i.test(blob.type)) return dataURL(blob);
+    const convertible = ['image/avif', 'image/vnd.microsoft.icon', 'image/x-icon', 'image/svg+xml'];
+    if (!convertible.includes(imageMime(blob.type))) return dataURL(blob);
     const url = URL.createObjectURL(blob);
     try {
       const image = new Image();

@@ -9,6 +9,9 @@
     "全部分类": ["All categories","すべての分類","Tất cả danh mục","Tüm kategoriler"],
     "未分类": ["Uncategorized","未分類","Chưa phân loại","Kategorisiz"],
     "需联网": ["Internet required","インターネット接続が必要","Cần kết nối Internet","İnternet bağlantısı gerekli"],
+    "加载在线素材": ["Load online asset","オンライン素材を読み込む","Tải tư liệu trực tuyến","Çevrimiçi materyali yükle"],
+    "在线素材加载失败，可稍后重试": ["Could not load the online asset. Try again later.","オンライン素材を読み込めませんでした。後でもう一度お試しください。","Không tải được tư liệu trực tuyến. Hãy thử lại sau.","Çevrimiçi materyal yüklenemedi. Daha sonra tekrar deneyin."],
+    "请先移除同类素材再加载": ["Remove a reference of the same kind before loading this one.","同じ種類の素材を外してから読み込んでください。","Hãy gỡ một tư liệu cùng loại trước khi tải.","Bunu yüklemeden önce aynı türden bir referansı kaldırın."],
     "请先配置素材文件夹。": ["Set the asset folder first.","先に素材フォルダーを設定してください。","Hãy thiết lập thư mục tư liệu trước.","Önce materyal klasörünü ayarlayın."],
     "素材文件夹不可读取，请检查目录设置。": ["Cannot read the asset folder. Check the folder setting.","素材フォルダーを読み込めません。設定を確認してください。","Không đọc được thư mục tư liệu. Hãy kiểm tra cài đặt.","Materyal klasörü okunamıyor. Klasör ayarını kontrol edin."],
     "素材文件夹为空。添加图片后点击刷新。": ["The asset folder is empty. Add images and refresh.","素材フォルダーが空です。画像を追加して更新してください。","Thư mục tư liệu trống. Hãy thêm ảnh rồi làm mới.","Materyal klasörü boş. Görsel ekleyip yenileyin."],
@@ -375,6 +378,10 @@
     "方舟 Agent Plan 返回的图片无法打开": ["Could not open the image returned by Ark Agent Plan.","Ark Agent Plan が返した画像を開けません。","Không thể mở ảnh do Ark Agent Plan trả về.","Ark Agent Plan tarafından döndürülen görsel açılamadı."],
     "请在 API 设置填写方舟 Agent Plan 专属 API Key": ["Enter your dedicated Ark Agent Plan API key in API settings.","API 設定で Ark Agent Plan 専用キーを入力してください。","Nhập khóa API riêng của Ark Agent Plan trong cài đặt API.","Ark Agent Plan API anahtarını API ayarlarına girin."],
     "方舟 Agent Plan 专属 API Key": ["Dedicated Ark Agent Plan API key","Ark Agent Plan 専用 API キー","Khóa API riêng của Ark Agent Plan","Ark Agent Plan API anahtarı"],
+    "方舟 Agent Plan 的密钥只保存在当前本机预览进程，不会写入浏览器。": ["The Ark Agent Plan key stays in this local preview process and is not saved in the browser.","Ark Agent Plan のキーはローカルプレビューのプロセスにのみ保存され、ブラウザには書き込まれません。","Khóa Ark Agent Plan chỉ nằm trong tiến trình xem trước trên máy này và không được lưu vào trình duyệt.","Ark Agent Plan anahtarı yalnızca bu yerel önizleme sürecinde durur ve tarayıcıya yazılmaz."],
+    "已清除面板密钥，当前使用 PowerShell 启动时配置的密钥": ["Cleared the panel key. The key from the PowerShell startup is still in use.","パネルのキーを削除しました。PowerShell 起動時のキーを使用しています。","Đã xóa khóa trên bảng. Vẫn dùng khóa cấu hình khi khởi động PowerShell.","Panel anahtarı temizlendi. PowerShell başlangıcındaki anahtar kullanılmaya devam ediyor."],
+    "参考图无法转换为 PNG": ["Could not convert the reference image to PNG.","参照画像を PNG に変換できません。","Không thể chuyển ảnh tham chiếu sang PNG.","Referans görsel PNG'ye dönüştürülemedi."],
+    "方舟 Agent Plan 结果无法保存为 PNG": ["Could not save the Ark Agent Plan result as PNG.","Ark Agent Plan の結果を PNG として保存できません。","Không thể lưu kết quả Ark Agent Plan dưới dạng PNG.","Ark Agent Plan sonucu PNG olarak kaydedilemedi."],
     "已配置，留空沿用当前密钥": ["Configured. Leave blank to keep the current key.","設定済み。空欄にすると現在のキーを使います。","Đã cấu hình. Để trống để giữ khóa hiện tại.","Yapılandırıldı. Mevcut anahtarı korumak için boş bırakın."],
     "填写 Agent Plan 专属 API Key 后点击保存。工作台重启后可重新填写，或从 PowerShell 读取。": ["Enter the dedicated Agent Plan API key and save. Re-enter it after restarting the workspace, or configure it in PowerShell.","Agent Plan 専用 API キーを入力して保存してください。再起動後は再入力するか、PowerShell で設定できます。","Nhập khóa API riêng của Agent Plan rồi lưu. Sau khi khởi động lại, hãy nhập lại hoặc cấu hình qua PowerShell.","Agent Plan API anahtarını girip kaydedin. Yeniden başlatınca tekrar girin veya PowerShell ile yapılandırın."],
     "点击保存后，输入的密钥才会生效": ["Click Save to use the key you entered.","保存をクリックすると入力したキーが有効になります。","Nhấn Lưu để sử dụng khóa đã nhập.","Girdiğiniz anahtarı kullanmak için Kaydet'e tıklayın."],
@@ -940,6 +947,12 @@
     [/^在线素材 (.+)$/, (m,t,loc) => ({en:'Online asset', ja:'オンライン素材', vi:'Tư liệu trực tuyến', tr:'Çevrimiçi materyal'})[loc] + ' ' + m[1]],
     [/^加入画布：(.+)$/, (m,t,loc) => ({en:'Add to canvas: ', ja:'キャンバスに追加：', vi:'Thêm vào bảng vẽ: ', tr:'Tuvale ekle: '})[loc] + m[1]],
     [/^已加入画布：(.+)$/, (m,t,loc) => ({en:'Added to canvas: ', ja:'キャンバスに追加しました：', vi:'Đã thêm vào bảng vẽ: ', tr:'Tuvale eklendi: '})[loc] + m[1]],
+    [/^已等待 (\d+) 分钟，仍在等待方舟结果或接收图片。可随时停止。$/, (m,t,loc) => ({
+      en: `Still waiting after ${m[1]} minutes for Ark to finish or return the image. You can stop at any time.`,
+      ja: `${m[1]} 分経過しても方舟の結果または画像を待っています。いつでも停止できます。`,
+      vi: `Đã chờ ${m[1]} phút và vẫn đang đợi Ark hoàn tất hoặc trả ảnh. Có thể dừng bất cứ lúc nào.`,
+      tr: `${m[1]} dakikadır Ark sonucunu veya görseli bekliyoruz. İstediğiniz zaman durdurabilirsiniz.`,
+    })[loc]],
     [/^连接成功：模型 (.+) 可用$/, (m,t,loc) => loc==='en' ? 'Connected. '+m[1]+' is available.' : loc==='vi' ? 'Đã kết nối. '+m[1]+' khả dụng.' : loc==='tr' ? 'Bağlandı. '+m[1]+' kullanılabilir.' : '接続しました。'+m[1]+' を利用できます。'],
     [/^连接成功：共 (\d+) 个模型(?:，包含 (.+)|，但未找到 (.+)（中转可能不列出，可直接尝试）)?$/, (m,t,loc) => {
       const count = loc==='en' ? 'Connected. Models: '+m[1]+'.' : loc==='vi' ? 'Đã kết nối. Số mô hình: '+m[1]+'.' : loc==='tr' ? 'Bağlandı. Modeller: '+m[1]+'.' : '接続しました。モデル数：'+m[1]+'。';
