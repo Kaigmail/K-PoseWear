@@ -53,7 +53,7 @@ npm.cmd run test:offline
 ## 项目看板与认领规矩
 
 - 看板：https://github.com/users/Kaigmail/projects/1 （VibeCoding 项目看板）。一个 spec 一张卡，标题格式 `项目 · 事项`。
-- 开工前：在看板上找到对应 Issue；没有就先请 Kai 建卡。把「执行者」字段填成自己（Vibe工头 / Cloud Agent / Codex / Hermes / Kai），Status 改为「进行中」，并在 Issue 下评论：分支名 + Agent 链接。
+- 开工前：在看板上找到对应 Issue；没有就先请 Kai 建卡。把「执行者」字段填成自己（Grok-Bot / Dot / Codex / Hermes / Kai / Muse；Grok-Bot 拉起的 cloud agent 填 Grok-Bot），Status 改为「进行中」，并在 Issue 下评论：分支名 + Agent 链接。
 - 交付：PR 描述写 `Closes #<Issue 编号>`，附验证方式与测试结果；PR 开出后 Status 改为「待验收」。
 - 合并：只有 Kai 确认后才合并进 main，禁止强推和跳过 hook；合并后卡片进入「已完成」。
 - 「进行中」同时不超过 3 张。
@@ -63,7 +63,7 @@ npm.cmd run test:offline
 前提：`gh` 已登录 Kaigmail，且有 `project` 权限（没有就先跑 `gh auth refresh -s project`）。
 
 **自动化已经处理的**：新卡片加入看板会自动进「待做」；issue 关闭或 PR 合并会自动进「已完成」。
-**Agent 只需要手动改两次**：开工时把「执行者」设成自己、Status 设为「进行中」；交付时把 Status 设为「待验收」。
+**Agent 只需要手动改两次**：开工时把「执行者」设成自己（Grok-Bot 拉起的 cloud agent 设为 Grok-Bot）、Status 设为「进行中」；交付时把 Status 设为「待验收」。
 
 | 项 | ID |
 |---|---|
@@ -71,7 +71,7 @@ npm.cmd run test:offline
 | Status 字段 | `PVTSSF_lAHODIaYQ84Bus_6zhswMms` |
 | ↳ 待做 / 进行中 / 待验收 / 已完成 | `741e8d38` / `4bda8a22` / `c2032fbf` / `d57f9046` |
 | 执行者 字段 | `PVTSSF_lAHODIaYQ84Bus_6zhswYVA` |
-| ↳ Vibe工头 / Cloud Agent / Codex / Hermes / Kai / Dot | `9c3500e8` / `add4dd95` / `57a2f61f` / `fb8b7526` / `74ccf4a4` / `8f1f2b03` |
+| ↳ Grok-Bot / Dot / Codex / Hermes / Kai / Muse | `9c3500e8` / `8f1f2b03` / `57a2f61f` / `fb8b7526` / `74ccf4a4` / `d1aa3ad3` |
 | 优先级 字段 | `PVTSSF_lAHODIaYQ84Bus_6zhswYVI` |
 | ↳ P0 / P1 / P2 | `e69eade3` / `4db3f431` / `494efaaf` |
 | Spec 字段（文本） | `PVTF_lAHODIaYQ84Bus_6zhswYVE` |
