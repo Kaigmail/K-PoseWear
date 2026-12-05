@@ -22,7 +22,7 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 
 | 专项 | 目标 | 状态 |
 |---|---|---|
-| [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。2026-12-01 审计在 `cursor/audit-001-spec-bugs-d4bc`（PR #1）修正六项已确认缺陷，待合并。 |
+| [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。2026-12-01 审计在 `cursor/audit-001-spec-bugs-d4bc`（PR #1）修正六项已确认缺陷。PR #1 与 PR #2 均已于 2026-12-01 合并进 main（`a6e260d`）。 |
 
 ### 001 Phase 1 原版基线 · 2026-11-30
 
