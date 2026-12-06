@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -8,6 +9,8 @@ import { onRequest } from '../functions/api/proxy.js';
 import { localEngine, localRequest } from './local-engine.mjs';
 import { myAssets } from './my-assets.mjs';
 import { AGENT_PLAN_MODEL, agentPlanCredentials, checkAgentPlanConnection, generateAgentPlan } from './agent-plan.mjs';
+// npm start and this process prefer IPv4. This host's IPv6 path to Cloudflare is reset.
+dns.setDefaultResultOrder('ipv4first');
 const engine = localEngine(process.env);
 const agentPlan = agentPlanCredentials(process.env.POSEWEAR_AGENT_PLAN_API_KEY?.trim());
 

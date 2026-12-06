@@ -1,9 +1,11 @@
+import dns from 'node:dns';
 import { McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 import { catalogIndex, collections, publishedSite, readCatalog } from '../scripts/catalog-source.mjs';
 import { reference, formatBrief } from '../src/references.js';
 
+dns.setDefaultResultOrder('ipv4first');
 const server = new McpServer({ name:'posewear', version:'1.0.0' }, {
   instructions:'Find references by collection and ID. Use get_reference for available angles. The URL in a reference is a directly usable image.',
 });
