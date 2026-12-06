@@ -9,12 +9,12 @@ import { localEngine, localRequest } from '../scripts/local-engine.mjs';
 const bytes=await readFile(new URL('./fixtures/mk1.png',import.meta.url));
 const events=[];
 const models = ['base.safetensors','服饰/portrait v2.safetensors'];
-let listed = models, submittedGraph;
+let listed = models, submittedGraph, devices = null;
 const server=http.createServer(async(req,res)=>{
   events.push(req.url);
   const json=value=>res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(value));
   if(req.url==='/v1/models')return json({data:[{id:'local'}]});
-  if(req.url==='/system_stats')return json({system:{os:'fixture'}});
+  if(req.url==='/system_stats')return json(devices ? {system:{os:'fixture'}, devices} : {system:{os:'fixture'}});
   if(req.url==='/object_info/CheckpointLoaderSimple')
     return json({CheckpointLoaderSimple:{input:{required:{ckpt_name:[listed,{tooltip:'checkpoint'}]}}}});
   if(req.url==='/upload/image'||req.url==='/v1/images/edits'){
@@ -144,6 +144,22 @@ try{
   assert.equal((await request(qwenEngine,'POST',3,undefined,undefined,english)).status,200);
   assert.equal(submittedGraph['8'].inputs.prompt,'Image 1 and Image 2 show the outfit, Image 3 is the pose');
   assert.doesNotMatch(submittedGraph['8'].inputs.prompt,/<image\d+>/);
+  const gib = n => Math.round(n * 1024 ** 3);
+  devices = [{ name: 'cuda:0', type: 'cuda', vram_total: gib(16.3), vram_free: gib(1.2) }];
+  const low = await request(qwenEngine, 'POST', 3, undefined, '1024x1536');
+  assert.equal(low.status, 200);
+  assert.equal(submittedGraph['10'].inputs.width, 512);
+  assert.equal(submittedGraph['10'].inputs.height, 768);
+  assert.match(decodeURIComponent(low.headers.get('x-posewear-warn')), /低于 2 GB/);
+  devices = [{ name: 'cuda:0', type: 'cuda', vram_total: gib(12), vram_free: gib(11) }];
+  assert.equal((await request(qwenEngine, 'POST', 3, undefined, '1024x1536')).status, 200);
+  assert.equal(submittedGraph['10'].inputs.width, 512);
+  devices = [{ name: 'cuda:0', type: 'cuda', vram_total: gib(16.3), vram_free: gib(16) }];
+  const roomy = await request(qwenEngine, 'POST', 3, undefined, '1024x1536');
+  assert.equal(submittedGraph['10'].inputs.width, 1024);
+  assert.equal(submittedGraph['10'].inputs.height, 1536);
+  assert.equal(roomy.headers.get('x-posewear-warn'), null);
+  devices = null;
   console.log('PASS bundled ComfyUI depth ControlNet and 3-ref Qwen-Image-Edit templates');
 
   const workflowRoot = await mkdtemp(join(tmpdir(), 'posewear-workflows-'));

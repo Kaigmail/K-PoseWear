@@ -38,6 +38,8 @@ npm start
 | `PoseWear Size`（可选） | 选择指定画幅时写入 `width` 和 `height`。自动画幅使用工作流本身的尺寸设置。 |
 | `PoseWear Seed`（可选） | 为该节点的 `seed` 输入写入新的随机种子。 |
 
+生成前会请求 ComfyUI 的 `GET /system_stats`。Qwen Image 2.1 edit int8 在 16.3 GB 卡上的峰值约 15.5 GB，峰值时大约只剩 0.8 GB。因此显存总量低于 15.5 GB，或当前空闲低于 2 GB 时，长边降到 768，并在工作台提示原因。空闲仍按 15.5 GB 判断会在模型已载入后每次都降分辨率，所以空闲阈值用 2 GB。没有 `devices` 字段时不改分辨率。
+
 取消生成会停止工作台等待，并尝试删除本次尚在队列中的任务。正在 GPU 上执行的任务可能继续完成。上传的输入和生成的文件按自己的 ComfyUI 存储策略保留。[ComfyUI 服务端路由](https://docs.comfy.org/development/comfyui-server/comms_routes)
 
 ## stable-diffusion.cpp
