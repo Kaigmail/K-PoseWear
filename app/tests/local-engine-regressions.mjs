@@ -37,7 +37,9 @@ const server=http.createServer(async(req,res)=>{
     submittedGraph = prompt;
     const outputId = Object.entries(prompt).find(([,n]) => n._meta?.title === 'PoseWear Output')?.[0] || '8';
     const promptNode = Object.values(prompt).find(n => n._meta?.title === 'PoseWear Prompt');
-    assert.equal(promptNode.inputs.text ?? promptNode.inputs.prompt, 'reference test');
+    const promptText = promptNode.inputs.text ?? promptNode.inputs.prompt;
+    if (/QwenImageEdit/i.test(promptNode.class_type || '')) assert.match(promptText, /图1|Image 1/);
+    else assert.equal(promptText, 'reference test');
     const imageNodes = Object.values(prompt).filter(n => /^PoseWear Image \d+$/.test(n._meta?.title));
     assert.ok(imageNodes.every(n => n.inputs.image === 'input-folder/loaded.jpg'));
     return json({prompt_id:'job-'+outputId});
@@ -53,8 +55,8 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const preview='http://127.0.0.1:8787';
-const request=(engine,method,refs=0,checkpoint,size)=>{
-  const form=new FormData();form.set('prompt','reference test');
+const request=(engine,method,refs=0,checkpoint,size,prompt='reference test')=>{
+  const form=new FormData();form.set('prompt',prompt);
   if(checkpoint!==undefined)form.set('checkpoint',checkpoint);
   if(size!==undefined)form.set('size',size);
   for(let i=0;i<refs;i++)form.append('image[]',new Blob([bytes],{type:'image/png'}),'reference.png');
@@ -132,9 +134,16 @@ try{
   assert.equal((await request(qwenEngine,'POST',2)).status,502,'3-ref workflow should reject 2 references');
   const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536');
   assert.equal(qwenImg.status,200);
-  assert.equal(submittedGraph['8'].inputs.prompt,'reference test');
+  assert.equal(submittedGraph['8'].inputs.prompt,'Use the references in order: Image 1, Image 2, Image 3. reference test');
   assert.equal(submittedGraph['10'].inputs.width,1024);
   assert.equal(submittedGraph['10'].inputs.height,1536);
+  const chinese='时尚生图。第 1 张是人物照片；第 2–3 张是服装和姿势。';
+  assert.equal((await request(qwenEngine,'POST',3,undefined,undefined,chinese)).status,200);
+  assert.equal(submittedGraph['8'].inputs.prompt,'时尚生图。图1是人物照片；图2至图3是服装和姿势。');
+  const english='images 1–2 show the outfit, image 3 is the pose';
+  assert.equal((await request(qwenEngine,'POST',3,undefined,undefined,english)).status,200);
+  assert.equal(submittedGraph['8'].inputs.prompt,'Image 1 and Image 2 show the outfit, Image 3 is the pose');
+  assert.doesNotMatch(submittedGraph['8'].inputs.prompt,/<image\d+>/);
   console.log('PASS bundled ComfyUI depth ControlNet and 3-ref Qwen-Image-Edit templates');
 
   const workflowRoot = await mkdtemp(join(tmpdir(), 'posewear-workflows-'));

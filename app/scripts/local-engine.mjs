@@ -62,6 +62,27 @@ async function resolveWorkflow(workflow, count) {
   if (names.length === 1) return { file: path.join(location, names[0]), trim: true };
   throw Error('Workflow directory needs {n}ref JSON files or a single template.');
 }
+// Qwen-Image-Edit numbers images by input order: 图N / Image N (or [Image N]).
+// https://www.alibabacloud.com/help/en/model-studio/qwen-image-edit-guide
+function qwenEditPrompt(prompt, count) {
+  const text = String(prompt || '');
+  let next = text
+    .replace(/第\s*(\d+)\s*[–-]\s*(\d+)\s*张/g, (_, start, end) => `图${start}至图${end}`)
+    .replace(/第\s*(\d+)\s*张/g, (_, n) => `图${n}`)
+    .replace(/\bimages\s+(\d+)\s*[–-]\s*(\d+)/gi, (_, start, end) => `Image ${start} and Image ${end}`)
+    .replace(/\bimage\s+(\d+)/gi, (_, n) => `Image ${n}`);
+  if (count > 0 && !/图1|Image 1/.test(next)) {
+    const marks = Array.from({ length: count }, (_, i) => (/[\u3400-\u9fff]/.test(text) ? `图${i + 1}` : `Image ${i + 1}`));
+    const lead = /[\u3400-\u9fff]/.test(text)
+      ? `按顺序参考${marks.join('、')}。`
+      : `Use the references in order: ${marks.join(', ')}.`;
+    next = lead + (next ? ' ' + next : '');
+  }
+  return next;
+}
+function usesQwenEdit(graph) {
+  return Object.values(graph).some(node => /QwenImageEdit/i.test(node.class_type || ''));
+}
 function trimWorkflow(graph, count) {
   const images = Object.entries(graph)
     .filter(([, node]) => /^PoseWear Image \d+$/.test(node._meta?.title || ''))
@@ -86,7 +107,8 @@ async function comfyImage(engine, form, signal) {
   if (chosen.trim) trimWorkflow(graph, refs.length);
   const slots = workflowSlots(graph, refs.length);
   if (engine.preset) graph['1'].inputs.ckpt_name = form.get('checkpoint');
-  for (const node of slots.prompts) node.inputs[promptField(node)]=form.get('prompt');
+  const promptText = usesQwenEdit(graph) ? qwenEditPrompt(form.get('prompt'), refs.length) : form.get('prompt');
+  for (const node of slots.prompts) node.inputs[promptField(node)] = promptText;
   if (form.has('size')) {
     const [width,height]=form.get('size').split('x').map(Number);
     if (engine.preset) {
