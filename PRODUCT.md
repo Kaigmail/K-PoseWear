@@ -86,7 +86,7 @@ SVG、AVIF 和 ICO 发给方舟时会转成 PNG，画布上仍保留原来的素
 ## 和上游的关系
 
 - 上游仓库：<https://github.com/atuizz/posewear>
-- 本仓库应用源码的基线：`b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`
+- 本仓库应用源码的基线：PoseWear v1.6.0 `8dbc8815d059f3b42ce196fd757657b23f2cc8a9`（保留「我的素材」与方舟 Agent Plan；最初快照为 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`）
 - 可运行快照在 `app/`。`app/README.md` 是上游的产品说明，描述的是原版衣姿 PoseWear
 - 代码许可为 [MIT](LICENSE)。二次开发须保留版权和许可声明，注明来源，并且不要用 PoseWear 的名称冒充官方
 - 图片和热链素材遵循各自的授权，与代码许可分开

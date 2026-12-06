@@ -73,7 +73,7 @@ SVG、AVIF 和 ICO 发给方舟时会转成 PNG，画布上仍保留原文件。
 
 ## 与上游 PoseWear 的关系
 
-应用源码基于 PoseWear 提交 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`，快照在 `app/`。
+应用源码基于 PoseWear v1.6.0（`8dbc8815d059f3b42ce196fd757657b23f2cc8a9`），并保留本仓库的「我的素材」与方舟 Agent Plan。快照在 `app/`。最初导入的上游提交是 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。
 
 - 上游仓库：<https://github.com/atuizz/posewear>
 - 官方体验站：<https://posewear.pages.dev/>

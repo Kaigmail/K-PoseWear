@@ -18,7 +18,7 @@
 
 上游交接手册在 `app/AGENTS.md`（本机工作副本则为 `upstream/posewear/AGENTS.md`）。改业务代码前先读它，并对照当前专项的 `spec.md` / `plan.md` / `tasks.md`。
 
-源码基线固定为 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。本机可在 `upstream/posewear/` 开发；对外发布前把快照同步到 `app/`（勿提交 `node_modules/` 或嵌套 `.git/`）。
+源码基线为上游 v1.6.0 `8dbc8815d059f3b42ce196fd757657b23f2cc8a9`（最初快照 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0` 仍是合并基线）。本机可在 `upstream/posewear/` 开发；对外发布前把快照同步到 `app/`（勿提交 `node_modules/` 或嵌套 `.git/`）。
 
 ## Spec Kit
 

@@ -10,7 +10,7 @@
 
 - 上游源码：<https://github.com/atuizz/posewear>
 - 本地项目根目录：`P:\projects\K-PoseWear`
-- 源码基线：PoseWear `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`。对外发布的应用源码在 `app/`。本机开发可用 `upstream/posewear/` 独立 Git 工作副本（外层仓库忽略该目录）。
+- 源码基线：PoseWear v1.6.0 `8dbc8815d059f3b42ce196fd757657b23f2cc8a9`。`app/` 在该版本上保留本仓库的「我的素材」与方舟 Agent Plan。最初快照是 `b318745fd8f213dd4afeaa6f36f6caf12cef7ef0`，已作为上游历史的合并基线留在本仓库。对外发布的应用源码在 `app/`。本机开发可用 `upstream/posewear/` 独立 Git 工作副本（外层仓库忽略该目录）。
 - 应用改动可先在 `upstream/posewear/` 核对，再同步快照到 `app/` 后对外发布。
 - 许可证与素材：已核对基线的 `AGENTS.md`、`LICENSE` 和 `README.md`。原版代码采用 MIT，保留版权和许可声明。图片遵循各自的授权，CharaDB 图片按上游说明只允许热链。上游 README 对二次开发另有注明来源、名称使用及避免冒充官方的说明。
 
@@ -23,6 +23,10 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 | 专项 | 目标 | 状态 |
 |---|---|---|
 | [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。2026-12-01 审计在 `cursor/audit-001-spec-bugs-d4bc`（PR #1）修正六项已确认缺陷。PR #1 与 PR #2 均已于 2026-12-01 合并进 main（`a6e260d`）。 |
+
+### 上游 v1.6.0 同步 · 2026-12-06
+
+`app/` 已用 subtree 合并接入上游 `v1.6.0`（`8dbc8815d059f3b42ce196fd757657b23f2cc8a9`）。两边都改过的 `src/canvas.js`、`src/i18n.js`、`src/index.html`、`src/studio.js` 自动三路合并：上游的专注模式快捷键保护、发型/场景 2 张上限、v1.6.0 文案与快捷键帮助保留，本仓库的离线占位、我的素材和方舟 Agent Plan 也保留。001 规格仍以当初的 `b318745` 为对照基线，历史记录不改写。
 
 ### 001 Phase 1 原版基线 · 2026-11-30
 
