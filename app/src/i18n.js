@@ -338,6 +338,8 @@
     "数量": ["Count","枚数","Số lượng","Adet"],
     "高级设置": ["Advanced settings","詳細設定","Cài đặt nâng cao","Gelişmiş ayarlar"],
     "保留原照片背景与光线": ["Keep the original background and lighting","元の背景と照明を保持","Giữ nền và ánh sáng của ảnh gốc","Orijinal arka planı ve ışığı koru"],
+    "快速草稿": ["Quick draft","クイック下書き","Bản nháp nhanh","Hızlı taslak"],
+    "采样步降到 8，或改用文件名带 turbo 的工作流": ["Use 8 sampler steps, or a workflow file whose name contains turbo","サンプリングを 8 步にするか、名前に turbo を含むワークフローを使う","Dùng 8 bước lấy mẫu, hoặc workflow có tên chứa turbo","8 örnekleme adımı kullan veya adında turbo geçen iş akışını seç"],
     "减少误拦截": ["Use neutral wording","中立的な表現を使う","Dùng cách diễn đạt trung tính","Nötr ifadeler kullan"],
     "用更中性的描述发送，减少正常穿搭被误判，不改变服装和姿势": ["Use neutral descriptions to reduce false flags while preserving the outfit and pose.","衣装やポーズは変えず、誤判定を減らすために説明を中立的な表現にします。","Dùng mô tả trung tính để giảm bị chặn nhầm mà vẫn giữ nguyên trang phục và tư thế.","Kıyafeti ve pozu korurken yanlış güvenlik engellerini azaltmak için daha nötr açıklamalar kullanır."],
     "补充要求（可选），例如：海边日落、半身构图、手拿咖啡…": ["Additional details (optional), e.g. a beach sunset or a waist-up shot…","追加の指定（任意）。例：海辺の夕日、上半身の構図、手にコーヒー…","Yêu cầu bổ sung (tùy chọn), ví dụ: hoàng hôn bên biển, bố cục nửa người, cầm cà phê…","Ek ayrıntılar (isteğe bağlı), ör. gün batımında sahil veya belden yukarısı…"],

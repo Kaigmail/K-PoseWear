@@ -42,7 +42,12 @@ function workflowSlots(graph, count) {
 function workflowLocation(workflow) {
   return workflow instanceof URL ? fileURLToPath(workflow) : String(workflow);
 }
-async function resolveWorkflow(workflow, count) {
+function applyTurbo(graph) {
+  for (const node of Object.values(graph)) {
+    if (node.class_type === 'KSampler' && Number(node.inputs?.steps) > 8) node.inputs.steps = 8;
+  }
+}
+async function resolveWorkflow(workflow, count, turbo = false) {
   const location = workflowLocation(workflow);
   const info = await stat(location);
   if (!info.isDirectory()) {
@@ -52,10 +57,11 @@ async function resolveWorkflow(workflow, count) {
   const names = (await readdir(location)).filter(name => name.toLowerCase().endsWith('.json'));
   const numbered = names.flatMap(name => {
     const match = name.match(/(\d+)\s*ref/i);
-    return match ? [{ name, n: Number(match[1]) }] : [];
+    return match ? [{ name, n: Number(match[1]), turbo: /turbo/i.test(name) }] : [];
   });
   if (numbered.length) {
-    const hit = numbered.find(item => item.n === count);
+    const pool = numbered.filter(item => item.n === count);
+    const hit = (turbo && pool.find(item => item.turbo)) || pool.find(item => !item.turbo) || pool[0];
     if (!hit) throw Error(`No ${count}-reference workflow in ${location}. Found: ${numbered.map(item => item.name).join(', ')}`);
     return { file: path.join(location, hit.name), trim: false };
   }
@@ -128,7 +134,8 @@ function trimWorkflow(graph, count) {
 }
 async function comfyImage(engine, form, signal) {
   const refs = form.getAll('image[]');
-  const chosen = await resolveWorkflow(engine.workflow, refs.length);
+  const turbo = form.get('turbo') === '1';
+  const chosen = await resolveWorkflow(engine.workflow, refs.length, turbo);
   const graph = JSON.parse(await readFile(chosen.file, 'utf8'));
   if (chosen.trim) trimWorkflow(graph, refs.length);
   const slots = workflowSlots(graph, refs.length);
@@ -162,6 +169,7 @@ async function comfyImage(engine, form, signal) {
     }
   }
   for (const n of Object.values(graph)) if(n._meta?.title==='PoseWear Seed') n.inputs.seed=randomInt(0,2**32);
+  if (turbo) applyTurbo(graph);
   const id = randomUUID();
   for (const {node,index} of slots.images) {
     const upload = new FormData();

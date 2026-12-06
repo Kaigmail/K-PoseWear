@@ -55,8 +55,9 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const preview='http://127.0.0.1:8787';
-const request=(engine,method,refs=0,checkpoint,size,prompt='reference test')=>{
+const request=(engine,method,refs=0,checkpoint,size,prompt='reference test',turbo=false)=>{
   const form=new FormData();form.set('prompt',prompt);
+  if (turbo) form.set('turbo','1');
   if(checkpoint!==undefined)form.set('checkpoint',checkpoint);
   if(size!==undefined)form.set('size',size);
   for(let i=0;i<refs;i++)form.append('image[]',new Blob([bytes],{type:'image/png'}),'reference.png');
@@ -160,6 +161,8 @@ try{
   assert.equal(submittedGraph['10'].inputs.height, 1536);
   assert.equal(roomy.headers.get('x-posewear-warn'), null);
   devices = null;
+  assert.equal((await request(qwenEngine,'POST',3,undefined,'1024x1536','reference test',true)).status,200);
+  assert.equal(submittedGraph['11'].inputs.steps,8);
   console.log('PASS bundled ComfyUI depth ControlNet and 3-ref Qwen-Image-Edit templates');
 
   const workflowRoot = await mkdtemp(join(tmpdir(), 'posewear-workflows-'));
@@ -179,8 +182,13 @@ try{
     const directory = join(workflowRoot, 'numbered');
     await mkdir(directory);
     await writeFile(join(directory, 'qwen-image-2.1-edit-1ref-api.json'), JSON.stringify(qwen(1, 'one-ref')));
+    await writeFile(join(directory, 'qwen-image-2.1-edit-1ref-turbo-api.json'), JSON.stringify(qwen(1, 'one-turbo')));
     await writeFile(join(directory, 'qwen-image-2.1-edit-3ref-api.json'), JSON.stringify(qwen(3, 'three-ref')));
     const directoryEngine = localEngine({ POSEWEAR_LOCAL_ENGINE: 'comfyui', POSEWEAR_LOCAL_URL: origin, POSEWEAR_COMFY_WORKFLOW: directory });
+    assert.equal((await request(directoryEngine, 'POST', 1)).status, 200);
+    assert.equal(submittedGraph['13'].inputs.filename_prefix, 'one-ref');
+    assert.equal((await request(directoryEngine, 'POST', 1, undefined, undefined, 'reference test', true)).status, 200);
+    assert.equal(submittedGraph['13'].inputs.filename_prefix, 'one-turbo');
     assert.equal((await request(directoryEngine, 'POST', 1)).status, 200);
     assert.equal(submittedGraph['13'].inputs.filename_prefix, 'one-ref');
     assert.equal(Object.values(submittedGraph).filter(node => /^PoseWear Image /.test(node._meta?.title || '')).length, 1);
