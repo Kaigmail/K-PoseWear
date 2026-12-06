@@ -91,12 +91,13 @@ const emptyCache = join(root, 'empty');
 const filledCache = join(root, 'filled');
 const children = [];
 let upstream;
+let published = catalog;
 try {
   upstream = await listen((req, res) => {
     if (req.url === '/') return res.end('<script src="/app.js"></script>');
     if (req.url === '/app.js') return res.end(JSON.stringify(catalogNames.map(name => name + '.json')));
     if (catalogNames.some(name => req.url === '/' + name + '.json')) {
-      return res.writeHead(200, { 'content-type': 'application/json' }).end(catalog);
+      return res.writeHead(200, { 'content-type': 'application/json' }).end(published);
     }
     res.writeHead(404).end();
   });
@@ -110,6 +111,7 @@ try {
   const liveHome = await fetch(liveOrigin + '/');
   const liveHtml = await liveHome.text();
   assert.equal(liveHome.status, 200);
+  assert.doesNotMatch(liveHtml, /id="offlineCatalog"/);
   assert.match(liveHtml, /data-stat="pose" data-n="1" data-na="1">1</);
   const liveCatalog = await fetch(liveOrigin + '/poses.json');
   assert.equal(liveCatalog.status, 200);
@@ -129,6 +131,9 @@ try {
   assert.equal(cachedHome.status, 200);
   assert.match(cachedHome.headers.get('content-type'), /text\/html/);
   assert.doesNotMatch(cachedHtml, /Preview unavailable/);
+  assert.match(cachedHtml, /id="offlineCatalog"/);
+  assert.match(cachedHtml, /离线素材/);
+  assert.match(cachedHtml, /data-catalog-cache="1"/);
   assert.match(cachedHtml, /data-stat="pose" data-n="1" data-na="1">1</);
   const cachedCatalog = await fetch(cachedOrigin + '/poses.json');
   assert.equal(cachedCatalog.status, 200);
@@ -140,6 +145,41 @@ try {
   assert.match(await cachedAssets.text(), /data-my-assets="1"/);
   await stop(cached.child);
   console.log('PASS remote gallery failure serves the cached catalogs');
+
+  published = JSON.stringify([
+    { id: 'fixture', cat: '春季', ti: '蓝色外套', zh: '蓝色外套', en: 'blue coat' },
+    { id: 'fixture-2', cat: '夏季', ti: '白衬衫', zh: '白衬衫', en: 'white shirt' },
+  ]);
+  const refreshed = startPreview([previewScript], previewEnv({
+    POSEWEAR_CATALOG_URL: catalogURL,
+    POSEWEAR_CATALOG_CACHE: filledCache,
+  }));
+  children.push(refreshed.child);
+  const refreshedOrigin = await refreshed.origin;
+  const refreshedHome = await fetch(refreshedOrigin + '/');
+  const refreshedHtml = await refreshedHome.text();
+  assert.equal(refreshedHome.status, 200);
+  assert.doesNotMatch(refreshedHtml, /id="offlineCatalog"/);
+  assert.match(refreshedHtml, /data-stat="pose" data-n="2" data-na="2">2</);
+  let counts;
+  const refreshDeadline = Date.now() + 5000;
+  while (Date.now() < refreshDeadline) {
+    counts = JSON.parse(await readFile(join(filledCache, 'counts.json'), 'utf8'));
+    if (counts.pose?.[0] === 2) break;
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.deepEqual(counts.pose, [2, 2]);
+  await stop(refreshed.child);
+  const refreshedOffline = startPreview(offlineArgs, previewEnv({
+    POSEWEAR_CATALOG_URL: catalogURL,
+    POSEWEAR_CATALOG_CACHE: filledCache,
+  }));
+  children.push(refreshedOffline.child);
+  const refreshedOfflineHtml = await (await fetch((await refreshedOffline.origin) + '/')).text();
+  assert.match(refreshedOfflineHtml, /离线素材/);
+  assert.match(refreshedOfflineHtml, /data-stat="pose" data-n="2"/);
+  await stop(refreshedOffline.child);
+  console.log('PASS a successful catalog fetch refreshes the cache and the offline badge follows it');
 
   await writeFile(join(filledCache, 'counts.json'), '{');
   const broken = startPreview(offlineArgs, previewEnv({
@@ -167,6 +207,7 @@ try {
   assert.match(html, /data-posewear-preview="1"/);
   assert.match(html, /data-stat="pose" data-n="0" data-na="0">0</);
   assert.match(html, /id="grid"/);
+  assert.doesNotMatch(html, /离线素材/);
   const poses = await fetch(origin + '/poses.json');
   assert.equal(poses.status, 503);
   assert.equal(await poses.text(), '[]');

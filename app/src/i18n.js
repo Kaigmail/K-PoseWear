@@ -9,6 +9,7 @@
     "全部分类": ["All categories","すべての分類","Tất cả danh mục","Tüm kategoriler"],
     "未分类": ["Uncategorized","未分類","Chưa phân loại","Kategorisiz"],
     "需联网": ["Internet required","インターネット接続が必要","Cần kết nối Internet","İnternet bağlantısı gerekli"],
+    "离线素材": ["Offline assets","オフライン素材","Tư liệu ngoại tuyến","Çevrimdışı materyaller"],
     "加载在线素材": ["Load online asset","オンライン素材を読み込む","Tải tư liệu trực tuyến","Çevrimiçi materyali yükle"],
     "在线素材加载失败，可稍后重试": ["Could not load the online asset. Try again later.","オンライン素材を読み込めませんでした。後でもう一度お試しください。","Không tải được tư liệu trực tuyến. Hãy thử lại sau.","Çevrimiçi materyal yüklenemedi. Daha sonra tekrar deneyin."],
     "请先移除同类素材再加载": ["Remove a reference of the same kind before loading this one.","同じ種類の素材を外してから読み込んでください。","Hãy gỡ một tư liệu cùng loại trước khi tải.","Bunu yüklemeden önce aynı türden bir referansı kaldırın."],

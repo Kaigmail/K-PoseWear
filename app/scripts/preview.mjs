@@ -75,12 +75,12 @@ async function readCatalogCache() {
 function publishedSnapshot() {
   snapshot ??= discover().then(value => {
     persistCatalog(value);
-    return value;
+    return { ...value, fromCache: false };
   }).catch(async error => {
     const saved = await readCatalogCache();
     if (saved) {
       console.error('PoseWear 无法读取在线图库目录，改用本地缓存：' + error.message);
-      return saved;
+      return { ...saved, fromCache: true };
     }
     snapshot = undefined;
     throw error;
@@ -160,8 +160,10 @@ const server = http.createServer(async (req,res) => {
     if (/^[a-zA-Z0-9.-]+$/.test(rel) && rel !== '.' && rel !== '..') {
       try {
         let content = await fs.readFile(path.join(root,rel));
+        let catalogFromCache = false;
         if (rel === 'index.html' && !assetsPage) {
           const gallery = await gallerySnapshot();
+          catalogFromCache = !!gallery?.fromCache;
           const html = content.toString();
           content = gallery
             ? html.replace(/<b data-stat="(\w+)"[^>]*>[^<]*<\/b>/g, (_,key) => {
@@ -178,8 +180,12 @@ const server = http.createServer(async (req,res) => {
           const keySource = agentPlan.source();
           const agentPlanAttributes = ` data-agent-plan-model="${AGENT_PLAN_MODEL}" data-agent-plan-ready="${keySource ? '1' : '0'}" data-agent-plan-key-source="${keySource}"`;
           const assets = assetsDirectory ? ' data-posewear-assets="1"' : '';
-          content = content.toString().replace('<html ', `<html data-posewear-preview="1"${mode}${agentPlanAttributes}${assets} `);
+          const cacheAttr = catalogFromCache ? ' data-catalog-cache="1"' : '';
+          content = content.toString().replace('<html ', `<html data-posewear-preview="1"${cacheAttr}${mode}${agentPlanAttributes}${assets} `);
           if (assetsPage) content = content.replace(/^.*<link rel="preload" href="poses\.json"[^>]*>\r?\n/m, '');
+          if (catalogFromCache) {
+            content = content.replace('</body>', '<p id="offlineCatalog" style="position:fixed;z-index:80;top:12px;right:12px;margin:0;padding:4px 10px;border-radius:999px;background:#17130f;color:#fff;font:600 13px/1.4 sans-serif">离线素材</p></body>');
+          }
         }
         if (rel === 'index.html' && engine) {
           const preset = engine.preset ? ' data-local-preset="1"' : '';
