@@ -45,11 +45,16 @@ async function discover() {
   }
   return {data,counts};
 }
+async function writeAtomic(file, text) {
+  const temporary = file + '.tmp';
+  await fs.writeFile(temporary, text);
+  await fs.rename(temporary, file);
+}
 function persistCatalog(value) {
-  fs.mkdir(catalogCache, {recursive:true}).then(() => Promise.all([
-    fs.writeFile(path.join(catalogCache, 'counts.json'), JSON.stringify(value.counts)),
-    ...catalogs.map(name => fs.writeFile(path.join(catalogCache, name + '.json'), value.data.get(name))),
-  ])).catch(() => {});
+  fs.mkdir(catalogCache, {recursive:true}).then(async () => {
+    await writeAtomic(path.join(catalogCache, 'counts.json'), JSON.stringify(value.counts));
+    await Promise.all(catalogs.map(name => writeAtomic(path.join(catalogCache, name + '.json'), value.data.get(name))));
+  }).catch(() => {});
 }
 async function readCatalogCache() {
   try {

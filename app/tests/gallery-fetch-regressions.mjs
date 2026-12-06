@@ -164,8 +164,10 @@ try {
   let counts;
   const refreshDeadline = Date.now() + 5000;
   while (Date.now() < refreshDeadline) {
-    counts = JSON.parse(await readFile(join(filledCache, 'counts.json'), 'utf8'));
-    if (counts.pose?.[0] === 2) break;
+    try {
+      counts = JSON.parse(await readFile(join(filledCache, 'counts.json'), 'utf8'));
+      if (counts.pose?.[0] === 2) break;
+    } catch { /* A refresh can replace the cache file between read and parse. */ }
     await new Promise(resolve => setTimeout(resolve, 20));
   }
   assert.deepEqual(counts.pose, [2, 2]);
