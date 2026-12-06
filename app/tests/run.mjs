@@ -7,6 +7,9 @@ const directory = new URL('./', import.meta.url);
 const offlineSuites = [
   'build-post-regressions.mjs',
   'creative-update-regressions.js',
+  'gallery-fetch-regressions.mjs',
+  'ipv4-order-regressions.mjs',
+  'start-studio-regressions.mjs',
   'gallery-regressions.js',
   'locale-regressions.js',
   'local-engine-regressions.mjs',

@@ -2010,6 +2010,7 @@
               settings,
               model: modelOf(settings),
               checkpoint: localPreset ? settings.checkpoint : null,
+              turbo: !!$('#wbTurbo')?.checked,
             });
             request.signal.throwIfAborted();
           } catch (error) {

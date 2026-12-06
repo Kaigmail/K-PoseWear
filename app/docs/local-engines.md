@@ -28,6 +28,10 @@ POSEWEAR_COMFY_WORKFLOW=/absolute/path/to/workflow-api.json \
 npm start
 ```
 
+`POSEWEAR_COMFY_WORKFLOW` 也可以指向一个目录。生成时按本次实际参考图数量选择文件名里的 `{n}ref`，例如 `qwen-image-2.1-edit-2ref-api.json` 用于 2 张参考图，不必在启动时固定张数。目录里如果只有一个 JSON，或单个文件名含 `template` / `{n}ref`，则按本次张数裁掉多余的 `PoseWear Image N` 和对应 `imageN` 输入。单个普通 JSON 仍要求节点数量与本次参考图数量一致。
+
+工作台高级设置里的「快速草稿」会把 `KSampler` 的 `steps` 降到 8（已经不大于 8 则不动）。如果目录里有同张数且文件名含 `turbo` 的 JSON，则改用那一份。
+
 | 节点标题 | 工作台如何使用 |
 | --- | --- |
 | `PoseWear Prompt` | 把最终提示词写入该节点的 `text`（如 `CLIPTextEncode`）或 `prompt`（如 `TextEncodeQwenImageEditPlus`）输入。 |
@@ -35,6 +39,8 @@ npm start
 | `PoseWear Output` | 从这个输出节点读取一张生成图片。 |
 | `PoseWear Size`（可选） | 选择指定画幅时写入 `width` 和 `height`。自动画幅使用工作流本身的尺寸设置。 |
 | `PoseWear Seed`（可选） | 为该节点的 `seed` 输入写入新的随机种子。 |
+
+生成前会请求 ComfyUI 的 `GET /system_stats`。Qwen Image 2.1 edit int8 在 16.3 GB 卡上的峰值约 15.5 GB，峰值时大约只剩 0.8 GB。因此显存总量低于 15.5 GB，或当前空闲低于 2 GB 时，长边降到 768，并在工作台提示原因。空闲仍按 15.5 GB 判断会在模型已载入后每次都降分辨率，所以空闲阈值用 2 GB。没有 `devices` 字段时不改分辨率。
 
 取消生成会停止工作台等待，并尝试删除本次尚在队列中的任务。正在 GPU 上执行的任务可能继续完成。上传的输入和生成的文件按自己的 ComfyUI 存储策略保留。[ComfyUI 服务端路由](https://docs.comfy.org/development/comfyui-server/comms_routes)
 
