@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { randomUUID, randomInt } from 'node:crypto';
 
@@ -37,9 +39,52 @@ function workflowSlots(graph, count) {
     throw Error(`Workflow expects ${images.length} numbered LoadImage reference(s); selection has ${count}.`);
   return {prompts, images, output:outputs[0][0]};
 }
+function workflowLocation(workflow) {
+  return workflow instanceof URL ? fileURLToPath(workflow) : String(workflow);
+}
+async function resolveWorkflow(workflow, count) {
+  const location = workflowLocation(workflow);
+  const info = await stat(location);
+  if (!info.isDirectory()) {
+    const base = path.basename(location);
+    return { file: location, trim: /template|\{n\}ref/i.test(base) };
+  }
+  const names = (await readdir(location)).filter(name => name.toLowerCase().endsWith('.json'));
+  const numbered = names.flatMap(name => {
+    const match = name.match(/(\d+)\s*ref/i);
+    return match ? [{ name, n: Number(match[1]) }] : [];
+  });
+  if (numbered.length) {
+    const hit = numbered.find(item => item.n === count);
+    if (!hit) throw Error(`No ${count}-reference workflow in ${location}. Found: ${numbered.map(item => item.name).join(', ')}`);
+    return { file: path.join(location, hit.name), trim: false };
+  }
+  if (names.length === 1) return { file: path.join(location, names[0]), trim: true };
+  throw Error('Workflow directory needs {n}ref JSON files or a single template.');
+}
+function trimWorkflow(graph, count) {
+  const images = Object.entries(graph)
+    .filter(([, node]) => /^PoseWear Image \d+$/.test(node._meta?.title || ''))
+    .map(([id, node]) => ({ id, index: Number(node._meta.title.split(' ').at(-1)) }))
+    .sort((a, b) => a.index - b.index);
+  if (images.length < count) throw Error(`Workflow expects ${images.length} numbered LoadImage reference(s); selection has ${count}.`);
+  const drop = new Set(images.filter(item => item.index > count).map(item => item.id));
+  for (const id of drop) delete graph[id];
+  for (const node of Object.values(graph)) {
+    if (!node.inputs) continue;
+    for (const [key, value] of Object.entries(node.inputs)) {
+      const linked = Array.isArray(value) && drop.has(String(value[0]));
+      const extra = /^image(\d+)$/.test(key) && Number(key.slice(5)) > count;
+      if (linked || extra) delete node.inputs[key];
+    }
+  }
+}
 async function comfyImage(engine, form, signal) {
-  const graph = JSON.parse(await readFile(engine.workflow,'utf8'));
-  const refs = form.getAll('image[]'), slots = workflowSlots(graph,refs.length);
+  const refs = form.getAll('image[]');
+  const chosen = await resolveWorkflow(engine.workflow, refs.length);
+  const graph = JSON.parse(await readFile(chosen.file, 'utf8'));
+  if (chosen.trim) trimWorkflow(graph, refs.length);
+  const slots = workflowSlots(graph, refs.length);
   if (engine.preset) graph['1'].inputs.ckpt_name = form.get('checkpoint');
   for (const node of slots.prompts) node.inputs[promptField(node)]=form.get('prompt');
   if (form.has('size')) {

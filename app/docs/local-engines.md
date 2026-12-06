@@ -28,6 +28,8 @@ POSEWEAR_COMFY_WORKFLOW=/absolute/path/to/workflow-api.json \
 npm start
 ```
 
+`POSEWEAR_COMFY_WORKFLOW` 也可以指向一个目录。生成时按本次实际参考图数量选择文件名里的 `{n}ref`，例如 `qwen-image-2.1-edit-2ref-api.json` 用于 2 张参考图，不必在启动时固定张数。目录里如果只有一个 JSON，或单个文件名含 `template` / `{n}ref`，则按本次张数裁掉多余的 `PoseWear Image N` 和对应 `imageN` 输入。单个普通 JSON 仍要求节点数量与本次参考图数量一致。
+
 | 节点标题 | 工作台如何使用 |
 | --- | --- |
 | `PoseWear Prompt` | 把最终提示词写入该节点的 `text`（如 `CLIPTextEncode`）或 `prompt`（如 `TextEncodeQwenImageEditPlus`）输入。 |

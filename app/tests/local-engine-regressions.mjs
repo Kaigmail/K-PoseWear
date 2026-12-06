@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { localEngine, localRequest } from '../scripts/local-engine.mjs';
 
@@ -134,6 +136,49 @@ try{
   assert.equal(submittedGraph['10'].inputs.width,1024);
   assert.equal(submittedGraph['10'].inputs.height,1536);
   console.log('PASS bundled ComfyUI depth ControlNet and 3-ref Qwen-Image-Edit templates');
+
+  const workflowRoot = await mkdtemp(join(tmpdir(), 'posewear-workflows-'));
+  const qwen = (count, prefix) => {
+    const graph = {
+      '8': { class_type: 'TextEncodeQwenImageEditPlus', _meta: { title: 'PoseWear Prompt' }, inputs: { prompt: '' } },
+      '13': { class_type: 'SaveImage', _meta: { title: 'PoseWear Output' }, inputs: { filename_prefix: prefix, images: ['12', 0] } },
+    };
+    for (let i = 1; i <= count; i++) {
+      const id = String(20 + i);
+      graph[id] = { class_type: 'LoadImage', _meta: { title: 'PoseWear Image ' + i }, inputs: { image: 'ref.jpg' } };
+      graph['8'].inputs['image' + i] = [id, 0];
+    }
+    return graph;
+  };
+  try {
+    const directory = join(workflowRoot, 'numbered');
+    await mkdir(directory);
+    await writeFile(join(directory, 'qwen-image-2.1-edit-1ref-api.json'), JSON.stringify(qwen(1, 'one-ref')));
+    await writeFile(join(directory, 'qwen-image-2.1-edit-3ref-api.json'), JSON.stringify(qwen(3, 'three-ref')));
+    const directoryEngine = localEngine({ POSEWEAR_LOCAL_ENGINE: 'comfyui', POSEWEAR_LOCAL_URL: origin, POSEWEAR_COMFY_WORKFLOW: directory });
+    assert.equal((await request(directoryEngine, 'POST', 1)).status, 200);
+    assert.equal(submittedGraph['13'].inputs.filename_prefix, 'one-ref');
+    assert.equal(Object.values(submittedGraph).filter(node => /^PoseWear Image /.test(node._meta?.title || '')).length, 1);
+    assert.equal((await request(directoryEngine, 'POST', 3)).status, 200);
+    assert.equal(submittedGraph['13'].inputs.filename_prefix, 'three-ref');
+    assert.equal((await request(directoryEngine, 'POST', 2)).status, 502);
+
+    const template = join(workflowRoot, 'qwen-edit-template.json');
+    await writeFile(template, JSON.stringify(qwen(4, 'trimmed')));
+    const templateEngine = localEngine({ POSEWEAR_LOCAL_ENGINE: 'comfyui', POSEWEAR_LOCAL_URL: origin, POSEWEAR_COMFY_WORKFLOW: template });
+    assert.equal((await request(templateEngine, 'POST', 2)).status, 200);
+    const kept = Object.values(submittedGraph).filter(node => /^PoseWear Image /.test(node._meta?.title || '')).map(node => node._meta.title).sort();
+    assert.deepEqual(kept, ['PoseWear Image 1', 'PoseWear Image 2']);
+    assert.deepEqual(Object.keys(submittedGraph['8'].inputs).filter(key => key.startsWith('image')).sort(), ['image1', 'image2']);
+
+    const fixed = join(workflowRoot, 'fixed-4ref-api.json');
+    await writeFile(fixed, JSON.stringify(qwen(4, 'fixed')));
+    const fixedEngine = localEngine({ POSEWEAR_LOCAL_ENGINE: 'comfyui', POSEWEAR_LOCAL_URL: origin, POSEWEAR_COMFY_WORKFLOW: fixed });
+    assert.equal((await request(fixedEngine, 'POST', 2)).status, 502, 'a single fixed workflow still requires an exact reference count');
+    console.log('PASS workflow directory selection and template trimming');
+  } finally {
+    await rm(workflowRoot, { recursive: true, force: true });
+  }
   assert.equal((await request(null,'GET')).status,404);
 }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 const unavailable=await request(preset,'GET');
