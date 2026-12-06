@@ -21,7 +21,10 @@ const port = Number(process.env.PORT || 8787);
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml',
   '.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json'};
 const catalogs = catalogNames;
+// Previous successful directory listings. A later remote failure reuses them.
+const catalogCache = process.env.POSEWEAR_CATALOG_CACHE || fileURLToPath(new URL('../.cache/remote-catalog/', import.meta.url));
 let snapshot;
+let galleryWarned;
 const statNames = {poses:'pose',depths:'depth',costumes:'cos',anime:'ani',portraits:'por',expressions:'exp',
   hair:'hair',dynasties:'dyn',scenes:'scene',lights:'light',props:'prop',furniture:'furn'};
 async function discover() {
@@ -39,9 +42,58 @@ async function discover() {
   }
   return {data,counts};
 }
+function persistCatalog(value) {
+  fs.mkdir(catalogCache, {recursive:true}).then(() => Promise.all([
+    fs.writeFile(path.join(catalogCache, 'counts.json'), JSON.stringify(value.counts)),
+    ...catalogs.map(name => fs.writeFile(path.join(catalogCache, name + '.json'), value.data.get(name))),
+  ])).catch(() => {});
+}
+async function readCatalogCache() {
+  try {
+    const counts = JSON.parse(await fs.readFile(path.join(catalogCache, 'counts.json'), 'utf8'));
+    const data = new Map();
+    for (const name of catalogs) {
+      const text = await fs.readFile(path.join(catalogCache, name + '.json'), 'utf8');
+      const payload = JSON.parse(text);
+      const items = Array.isArray(payload) ? payload : payload.items;
+      if (!Array.isArray(items) || !items.length) return;
+      data.set(name, text);
+    }
+    for (const key of new Set(Object.values(statNames))) {
+      const pair = counts[key];
+      if (!Array.isArray(pair) || pair.length !== 2 || pair.some(count => typeof count !== 'number')) return;
+    }
+    return {data,counts};
+  } catch {
+    return;
+  }
+}
+// A failed remote directory fetch must not reject the preview document.
 function publishedSnapshot() {
-  snapshot ??= discover().catch(error => { snapshot = undefined; throw error; });
+  snapshot ??= discover().then(value => {
+    persistCatalog(value);
+    return value;
+  }).catch(async error => {
+    const saved = await readCatalogCache();
+    if (saved) {
+      console.error('PoseWear 无法读取在线图库目录，改用本地缓存：' + error.message);
+      return saved;
+    }
+    snapshot = undefined;
+    throw error;
+  });
   return snapshot;
+}
+async function gallerySnapshot() {
+  try {
+    return await publishedSnapshot();
+  } catch (error) {
+    if (!galleryWarned) {
+      galleryWarned = true;
+      console.error('PoseWear 图库目录暂不可用，首页改为空图库：' + error.message);
+    }
+    return null;
+  }
 }
 function streamOut(res, body) {
   const stream = Readable.fromWeb(body);
@@ -91,8 +143,13 @@ const server = http.createServer(async (req,res) => {
     }
     const name = u.pathname.slice(1).replace(/\.json$/,'');
     if (u.pathname === '/'+name+'.json' && catalogs.includes(name)) {
-      const {data} = await publishedSnapshot();
-      res.writeHead(200,{'content-type':mime['.json'],'cache-control':'no-cache'}).end(data.get(name));
+      const gallery = await gallerySnapshot();
+      const body = gallery?.data.get(name);
+      if (!body) {
+        res.writeHead(503,{'content-type':mime['.json'],'cache-control':'no-store'}).end('[]');
+        return;
+      }
+      res.writeHead(200,{'content-type':mime['.json'],'cache-control':'no-cache'}).end(body);
       return;
     }
     const assetsPage = u.pathname === '/my-assets';
@@ -101,11 +158,17 @@ const server = http.createServer(async (req,res) => {
       try {
         let content = await fs.readFile(path.join(root,rel));
         if (rel === 'index.html' && !assetsPage) {
-          const {counts} = await publishedSnapshot();
-          content = content.toString().replace(/<b data-stat="(\w+)"[^>]*>[^<]*<\/b>/g, (_,key) => {
-            const [visible,total] = counts[key];
-            return `<b data-stat="${key}" data-n="${visible}" data-na="${total}">${visible.toLocaleString('en-US')}</b>`;
-          });
+          const gallery = await gallerySnapshot();
+          const html = content.toString();
+          content = gallery
+            ? html.replace(/<b data-stat="(\w+)"[^>]*>[^<]*<\/b>/g, (_,key) => {
+              const pair = gallery.counts[key];
+              if (!pair) return `<b data-stat="${key}" data-n="0" data-na="0">0</b>`;
+              const [visible,total] = pair;
+              return `<b data-stat="${key}" data-n="${visible}" data-na="${total}">${visible.toLocaleString('en-US')}</b>`;
+            })
+            : html.replace(/<b data-stat="(\w+)"[^>]*>[^<]*<\/b>/g, (_,key) =>
+              `<b data-stat="${key}" data-n="0" data-na="0">0</b>`);
         }
         if (rel === 'index.html') {
           const mode = assetsPage ? ' data-my-assets="1"' : '';
