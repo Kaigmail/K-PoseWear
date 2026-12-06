@@ -264,10 +264,12 @@ window.PoseWearImageProviders = (() => {
       const pixels = n => Math.round(n * unit / 8) * 8;
       form.set('size', pixels(width) + 'x' + pixels(height));
     }
+    if (job.turbo) form.set('turbo', '1');
     images.forEach((image, i) => form.append('image[]', image, 'reference-' + (i + 1) + '.jpg'));
     const reply = await fetch('/api/local/generate', { method: 'POST', headers: { 'x-posewear-local': '1' }, body: form, signal });
     if (!reply.ok) throw Error(await reply.text());
-    return { blob: await reply.blob() };
+    const warning = reply.headers.get('x-posewear-warn');
+    return { blob: await reply.blob(), warn: warning ? decodeURIComponent(warning) : '' };
   }
 
   async function generateGemini(job) {

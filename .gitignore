@@ -18,6 +18,7 @@
 /app/indexnow.key
 /app/urls.txt
 /app/.indexnow-state.json
+/app/.cache/
 
 # Temporary nested-git backup created during publish prep
 /.upstream-git-meta/
