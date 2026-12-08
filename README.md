@@ -1,5 +1,15 @@
 # K-PoseWear
 
+**A local AI image studio for virtual try-on** — put character, outfit and pose references on one canvas, mix in your own offline image library, and generate with Volcano Ark. Runs on your own machine at `127.0.0.1`; no public site, no accounts, no hosted generation.
+
+- **Reference canvas** — character / outfit / pose / hairstyle / scene slots, collections and generation history, inherited from upstream PoseWear
+- **My Assets** — point it at a local folder and browse your own images offline, then drop them onto the canvas
+- **Volcano Ark Agent Plan** — text-to-image or multi-reference generation right inside the canvas; your API key never leaves the local preview process
+
+> This is **not** the official PoseWear project. Built on [PoseWear](https://github.com/atuizz/posewear) (MIT) by atuizz; official site: [posewear.pages.dev](https://posewear.pages.dev/). English quick start: Node.js >= 22.12, then `cd app && npm ci && npm start`, open the printed `127.0.0.1` address. Full docs below are in Chinese.
+
+---
+
 基于 [PoseWear](https://github.com/atuizz/posewear) 的个人本机 AI 生图工作台。它保留原版首页、在线图库、参考画布、收藏和生成记录，并在本机预览里增加可离线打开的「我的素材」，以及火山方舟 Agent Plan 生图。
 
 在自己的电脑上运行预览，用浏览器打开 `127.0.0.1`。这个仓库不提供公开网站、注册账号或托管出图。产品说明见 [PRODUCT.md](PRODUCT.md)。
