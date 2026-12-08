@@ -1,6 +1,6 @@
-# Agensi listing 草稿（Kai 审稿用，不进 ZIP 包）
+# Agensi listing 文案（不进 ZIP 包）
 
-状态：草稿，待 Kai 审定。价格：Free。示例会话待真实试跑后补，不虚构。
+状态：Kai 已审定，2026-12-08 已提交 Agensi 审核（Free，v1.0.0，Pending review）。提交时表单校验禁止 listing 放外链，描述来源段去掉了 GitHub URL、只保留 K-PoseWear 项目名；创作者主页 GitHub 字段已挂 github.com/Kaigmail。示例会话待上线真跑后补，不虚构。
 
 ## Name
 
