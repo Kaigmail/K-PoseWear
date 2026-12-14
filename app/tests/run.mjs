@@ -1,10 +1,10 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const directory = new URL('./', import.meta.url);
-// These suites serve source files and fixtures directly or start their own loopback server.
-const offlineSuites = [
+// sweep.js 只做截图，页面错误不以非零退出，文件名也不符合套件规则，因此不进入阻断检查。
+export const offlineSuites = [
   'build-post-regressions.mjs',
   'creative-update-regressions.js',
   'gallery-fetch-regressions.mjs',
@@ -23,17 +23,37 @@ const offlineSuites = [
   'reference-regressions.js',
   'theme-regressions.js',
   'v16-proxy.mjs',
+  'scan-secrets.mjs',
 ];
-const suites = process.argv.includes('--offline') ? offlineSuites : readdirSync(directory)
-  .filter(name => /^v\d+(?:-.*)?\.m?js$/.test(name) || /-regressions\.(?:m?js|cjs)$/.test(name)).sort();
-const failed = [];
-for (const suite of suites) {
-  console.log('\n'+suite);
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL(suite, directory))], {stdio:'inherit'});
-  if (result.status !== 0) failed.push(suite);
+export function isSuiteName(name) {
+  return /^v\d+(?:-.*)?\.m?js$/.test(name) || /-regressions\.(?:m?js|cjs)$/.test(name);
 }
-console.log(`\n${suites.length - failed.length} / ${suites.length} suites passed`);
-if (failed.length) {
-  console.error('Failed suites: '+failed.join(', '));
-  process.exitCode = 1;
+// preview = 符合套件文件名、且不在离线名单里的差集。新增套件会自动进入预览，不必再手抄文件名。
+export function selectSuites(names, argv) {
+  const all = names.filter(isSuiteName).sort();
+  if (argv.includes('--preview')) return all.filter(name => !offlineSuites.includes(name));
+  if (argv.includes('--offline')) return offlineSuites.slice();
+  return all;
+}
+function invokedDirectly() {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+}
+if (invokedDirectly()) {
+  const suites = selectSuites(readdirSync(directory), process.argv);
+  const failed = [];
+  for (const suite of suites) {
+    console.log('\n'+suite);
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL(suite, directory))], {stdio:'inherit'});
+    if (result.status !== 0) failed.push(suite);
+  }
+  console.log(`\n${suites.length - failed.length} / ${suites.length} suites passed`);
+  if (failed.length) {
+    console.error('Failed suites: '+failed.join(', '));
+    process.exitCode = 1;
+  }
 }

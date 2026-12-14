@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {"path": "AGENTS.md", "kind": "path", "type": "文档盘符项目根"},
+    {"path": "PROJECT.md", "kind": "path", "type": "文档盘符项目根"},
+    {"path": "specs/001-xps13-cloud-generation/001.md", "kind": "path", "type": "文档盘符项目根"},
+    {"path": "README.md", "kind": "path", "type": "占位素材路径"},
+    {"path": "specs/001-xps13-cloud-generation/quickstart.md", "kind": "path", "type": "占位素材路径"},
+    {"path": "specs/001-xps13-cloud-generation/quickstart.md", "kind": "path", "type": "文档中的上游工作副本路径"},
+    {"path": ".specify/scripts/powershell/common.ps1", "kind": "path", "type": "注释中的盘符根示例"},
+    {"path": "app/AGENTS.md", "kind": "secret", "type": "公开 OAuth 客户端标识"},
+    {"path": "app/post.py", "kind": "secret", "type": "样式变量"},
+    {"path": "app/post.py", "kind": "secret", "type": "从环境变量读取令牌"},
+    {"path": "app/scripts/sync-r2.py", "kind": "secret", "type": "从环境变量读取令牌"},
+    {"path": "app/scripts/local-engine.mjs", "kind": "secret", "type": "运行时字段名"},
+    {"path": "README.md", "kind": "secret", "type": "交互输入命令"},
+    {"path": "specs/001-xps13-cloud-generation/quickstart.md", "kind": "secret", "type": "交互输入命令"}
+  ]
+}

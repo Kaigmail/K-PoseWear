@@ -1,0 +1,65 @@
+# 本仓库执行根目录这一份。app/.github/workflows/ 是上游快照，GitHub 不会执行。
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: app
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:offline
+      - run: node tests/scan-secrets.mjs
+      - run: node tests/scan-secrets.mjs --self-test
+
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run preview suites against the local preview
+        run: |
+          set -euo pipefail
+          npm start > "$RUNNER_TEMP/preview.log" 2>&1 &
+          pid=$!
+          ready=0
+          for _ in $(seq 1 60); do
+            if curl -sf --max-time 5 -o /dev/null http://127.0.0.1:8787/; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "preview process exited"
+              cat "$RUNNER_TEMP/preview.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "preview not ready within 60s; not falling back to the public site"
+            cat "$RUNNER_TEMP/preview.log"
+            exit 1
+          fi
+          set +e
+          U=http://127.0.0.1:8787 node tests/run.mjs --preview
+          status=$?
+          kill "$pid" 2>/dev/null || true
+          exit "$status"
