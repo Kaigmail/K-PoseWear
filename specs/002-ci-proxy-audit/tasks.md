@@ -66,7 +66,7 @@
 - [x] T010 [US2] 新增 `.github/workflows/test.yml`。触发覆盖 `data-model.md` 的 `CiJob.trigger`（推送与评审）。步骤工作目录为 `CiJob.workingDirectory`（`app`）。`setup-node` 缓存路径为 `CiJob.lockfile`（`app/package-lock.json`）。本任务只跑 `npm run test:offline`
 - [x] T011 [P] [US2] 新增 `.github/workflows/patrol.yml`，工作目录为 `app`，命令与 `app/.github/workflows/patrol.yml` 的公开首页、预检、目录和样图检查一致，不新增目标
 - [x] T012 [US2] 在 `.github/workflows/test.yml` 与 `.github/workflows/patrol.yml` 顶部注明 `app/.github/workflows/` 是上游快照、本仓库不会执行。不要删除 `app/.github/workflows/test.yml` 或 `app/.github/workflows/patrol.yml`
-- [ ] T013 [US2] 推送实施分支后查看该分支的运行列表，记录测试作业是否出现。日程巡逻未触发时只记「尚未进入默认分支」，不算 T010 失败
+- [x] T013 [US2] 推送实施分支后查看该分支的运行列表，记录测试作业是否出现。日程巡逻未触发时只记「尚未进入默认分支」，不算 T010 失败。2026-12-14 在 `2b802fea50c5847872ab696c98578ecfc11e2e3d` 上，推送与评审请求的 Tests 均成功：`offline` 与 `preview` 都是 success。Daily Patrol 尚未进入默认分支，没有日程运行
 
 **检查点**：离线回归由托管方执行。中转用例因此会在评审时跑到。
 
@@ -100,7 +100,7 @@
 - [x] T018 [US4] 在 `app/tests/run.mjs` 实现 `--preview`（或同等入口），集合为 `data-model.md` 的 `Suite.kind=preview`：`Suite.name` 符合全量规则且不在离线名单。`Suite.failsProcess` 为假的 `sweep.js` 不进入该集合，并在文件顶部注释原因
 - [x] T019 [US4] 在 `.github/workflows/test.yml` 增加预览作业：启动 `npm start`，`PORT` 为 8787，60 秒内等待 `data-model.md` 的 `CiJob.previewOrigin`，然后以该基地址运行 `--preview`。超时或未就绪则失败，不要改连线上站点
 - [x] T020 [US4] 在 `app/` 本地做一次 `quickstart.md` 第 3 节，确认差集包含 `paired-pose-generation-regressions.js`，且 `sweep.js` 未被该入口执行
-- [ ] T021 [US4] 若预览作业因空的浏览器路径失败，再改套件的启动参数：仅当 `CHROME_PATH` 非空时传入。先看第一次运行结果，不要预先改写所有套件
+- [x] T021 [US4] 若预览作业因空的浏览器路径失败，再改套件的启动参数：仅当 `CHROME_PATH` 非空时传入。先看第一次运行结果，不要预先改写所有套件。推送与评审请求的 `preview` 作业都成功，因此没有改启动参数
 
 **检查点**：故事 2 的离线作业仍独立通过。预览作业单独失败时不影响对离线结果的判断。
 
@@ -181,7 +181,7 @@
 
 ## 注记
 
-- 本清单在 `cursor/ci-proxy-audit-09a0` 上实施。T013 与 T021 要等托管方作业结果后再勾选。
+- 本清单在 `cursor/ci-proxy-audit-09a0` 上实施。T013 与 T021 已按 `2b802fea50c5847872ab696c98578ecfc11e2e3d` 的作业结果勾选。
 - 每个任务完成后用该故事的独立验收命令检查。
 - `sweep.js` 不进入阻断。
 - 公网自定义 `http` 不在本清单里改成拒绝。

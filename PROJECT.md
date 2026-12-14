@@ -37,7 +37,7 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 | `node tests/scan-secrets.mjs --self-test` | 0 | 夹具失败且输出不含原文 |
 | `U=http://127.0.0.1:8787 node tests/run.mjs --preview` | 0 | 10/10。包含 `paired-pose-generation-regressions.js`，不包含 `sweep.js` |
 
-根目录检查规则推送后的作业结论待补。日程巡逻要等规则进入默认分支后才会按日程运行。
+根目录 Tests 在 `2b802fea50c5847872ab696c98578ecfc11e2e3d` 上已跑完。推送运行 [49269230006](https://github.com/Kaigmail/K-PoseWear/actions/runs/49269230006)：`offline` 成功，`preview` 成功。评审请求运行 [49269233466](https://github.com/Kaigmail/K-PoseWear/actions/runs/49269233466)：`offline` 成功，`preview` 成功。预览作业没有因空的浏览器路径失败，套件启动参数未改。Daily Patrol 尚未进入默认分支，没有日程运行。
 
 ### 上游 v1.6.0 同步 · 2026-12-06
 
