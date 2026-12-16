@@ -23,6 +23,21 @@ Kai 确认范围与关键取舍。Mia 负责源码审查、实现、验证和进
 | 专项 | 目标 | 状态 |
 |---|---|---|
 | [001 功能规格](specs/001-xps13-cloud-generation/spec.md) · [实施计划](specs/001-xps13-cloud-generation/plan.md) · [实施任务](specs/001-xps13-cloud-generation/tasks.md) | 我的素材、方舟 Agent Plan | 已验证真实账户通过工作台使用 Flash 四参考图出图、显示和保存历史。2026-12-01 审计在 `cursor/audit-001-spec-bugs-d4bc`（PR #1）修正六项已确认缺陷。PR #1 与 PR #2 均已于 2026-12-01 合并进 main（`a6e260d`）。 |
+| [002 功能规格](specs/002-ci-proxy-audit/spec.md) · [实施计划](specs/002-ci-proxy-audit/plan.md) · [实施任务](specs/002-ci-proxy-audit/tasks.md) | 持续集成、预览回归、中转拦截与仓库扫描 | 2026-12-14 已按任务实施，尚未合并。本地验收：`node tests/v16-proxy.mjs` 退出码 0（33 通过）；`npm run test:offline` 退出码 0（19/19）；`node tests/scan-secrets.mjs` 退出码 0（发现 0）；`node tests/scan-secrets.mjs --self-test` 退出码 0（夹具被拒绝且输出不含原文）；`U=http://127.0.0.1:8787 node tests/run.mjs --preview` 退出码 0（10/10，含姿势配对，不含 sweep.js）。空的 `CHROME_PATH` 在本机能启动 Playwright 自带浏览器，因此没有改各套件的启动参数。托管方作业结果见该行下方的记录。扫描没有真实密钥，细节见 [研究记录](specs/002-ci-proxy-audit/research.md)。 |
+
+### 002 本地验收 · 2026-12-14
+
+命令都在 `app/` 下执行，中转测试使用模拟出站，没有请求线上内网或元数据地址。预览套件的基地址是 `http://127.0.0.1:8787`。
+
+| 命令 | 退出码 | 结果 |
+| --- | --- | --- |
+| `node tests/v16-proxy.mjs` | 0 | 33 通过。公网自定义 `http` 仍放行 |
+| `npm run test:offline` | 0 | 19/19，含中转用例和扫描 |
+| `node tests/scan-secrets.mjs` | 0 | 发现 0 |
+| `node tests/scan-secrets.mjs --self-test` | 0 | 夹具失败且输出不含原文 |
+| `U=http://127.0.0.1:8787 node tests/run.mjs --preview` | 0 | 10/10。包含 `paired-pose-generation-regressions.js`，不包含 `sweep.js` |
+
+根目录 Tests 在 `2b802fea50c5847872ab696c98578ecfc11e2e3d` 上已跑完。推送运行 [49269230006](https://github.com/Kaigmail/K-PoseWear/actions/runs/49269230006)：`offline` 成功，`preview` 成功。评审请求运行 [49269233466](https://github.com/Kaigmail/K-PoseWear/actions/runs/49269233466)：`offline` 成功，`preview` 成功。预览作业没有因空的浏览器路径失败，套件启动参数未改。Daily Patrol 尚未进入默认分支，没有日程运行。
 
 ### 上游 v1.6.0 同步 · 2026-12-06
 
